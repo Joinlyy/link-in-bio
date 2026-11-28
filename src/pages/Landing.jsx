@@ -18,20 +18,20 @@ const inTenDays = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10
 const DEMO = {
   page: {
     id: 'demo',
-    username: 'priyacooks',
-    display_name: 'Priya Sharma',
-    bio: 'Home chef · Easy Indian recipes in Hindi & English 🍛',
+    username: 'ayushpawar',
+    display_name: 'Ayush Pawar',
+    bio: 'Creator · Reels, growth tips and tools in Hindi & English 🚀',
     theme: { preset: 'cream' },
     language: 'en',
-    socials: { instagram: 'priyacooks', youtube: 'priyacooks', whatsapp: '919999999999' },
+    socials: { instagram: 'ayushpawar', youtube: 'ayushpawar', whatsapp: '919999999999' },
     show_branding: true,
   },
   blocks: [
-    { id: 'b1', type: 'link', data: { title: 'My festive cookbook — ₹299', url: 'https://example.com/book' } },
-    { id: 'b2', type: 'webinar', data: { title: 'Live: 5 Diwali sweets in 60 minutes', date: inTenDays, time: '19:00', url: 'https://zoom.us' } },
+    { id: 'b1', type: 'link', data: { title: 'My Reels editing course — ₹499', url: 'https://example.com/course' } },
+    { id: 'b2', type: 'webinar', data: { title: 'Live: Grow on Instagram in 30 days', date: inTenDays, time: '19:00', url: 'https://zoom.us' } },
     { id: 'b3', type: 'whatsapp', data: { title: 'Brand collabs on WhatsApp', phone: '9999999999' } },
-    { id: 'b4', type: 'link', data: { title: 'Kitchen tools I actually use', url: 'https://example.com/tools' } },
-    { id: 'b5', type: 'lead_form', data: { title: 'Weekly recipe letter', description: 'One easy recipe every Sunday.', collect: 'email' } },
+    { id: 'b4', type: 'link', data: { title: 'Tools I use to edit my Reels', url: 'https://example.com/tools' } },
+    { id: 'b5', type: 'lead_form', data: { title: 'Weekly creator tips', description: 'One simple growth tip every Sunday.', collect: 'email' } },
   ],
 }
 
@@ -114,8 +114,8 @@ function Hero() {
           <div className="absolute top-20 -left-2 z-10 hidden items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-lift ring-1 ring-ink/5 sm:flex lg:-left-12" aria-hidden>
             <span className="grid size-9 place-items-center rounded-full bg-lime"><IndianRupee className="size-4" /></span>
             <span className="text-left">
-              <span className="block text-sm font-bold">₹299 received</span>
-              <span className="block text-xs text-ink-500">Festive cookbook · UPI</span>
+              <span className="block text-sm font-bold">₹499 received</span>
+              <span className="block text-xs text-ink-500">Reels editing course · UPI</span>
             </span>
           </div>
         </div>
