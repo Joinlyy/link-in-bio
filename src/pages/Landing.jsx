@@ -67,10 +67,20 @@ function Hero() {
     <section className="card relative overflow-hidden mt-6">
       <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-6 lg:p-14">
         <div className="relative z-10 flex flex-col">
-          <div className="flex flex-wrap gap-2">
-            <span className="inline-flex w-fit items-center rounded-full bg-lilac-100 px-3.5 py-1.5 text-[13px] font-semibold">For creators with less time</span>
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-lime px-3.5 py-1.5 text-[13px] font-semibold">
-              <CalendarClock className="size-3.5" /> Post scheduler free for 10 days
+          <div className="flex flex-wrap gap-2.5 sm:gap-3">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-lilac-100 px-4 py-2.5 text-[15px] font-bold sm:px-5 sm:py-3 sm:text-lg">
+              <Zap className="size-4 sm:size-5" /> For creators with less time
+            </span>
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-lime px-4 py-2.5 text-[15px] font-bold sm:px-5 sm:py-3 sm:text-lg">
+              <CalendarClock className="size-4 sm:size-5" /> Post scheduler free for 10 days
+            </span>
+            {INSTAGRAM_ENABLED && (
+              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[15px] font-bold text-white sm:px-5 sm:py-3 sm:text-lg">
+                <MessageCircle className="size-4 sm:size-5" /> Free comment to DM automation
+              </span>
+            )}
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-cream-200 px-4 py-2.5 text-[15px] font-bold sm:px-5 sm:py-3 sm:text-lg">
+              <IndianRupee className="size-4 sm:size-5" /> Get paid by UPI
             </span>
           </div>
           <h1 className="display-xl mt-6">
