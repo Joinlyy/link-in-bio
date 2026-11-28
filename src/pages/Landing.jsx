@@ -83,7 +83,7 @@ function Hero() {
               <path d="M0 90 C 80 10, 140 130, 220 60 S 340 20, 400 70" stroke="currentColor" strokeWidth="14" strokeLinecap="round" />
             </svg>
             <p className="relative max-w-lg text-[16px] leading-relaxed text-ink-700 sm:text-[17px]">
-              Schedule posts to Instagram, LinkedIn and YouTube, sell with one link in bio and get paid by UPI. In Hindi and English.
+              Turn followers into customers with Joinlyy. Build a fully customizable link in bio page for your Instagram, LinkedIn and YouTube profiles, schedule your posts and get paid by UPI. In Hindi and English.
             </p>
             <div className="relative mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
               <ClaimBox />
