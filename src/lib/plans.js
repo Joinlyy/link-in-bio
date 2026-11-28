@@ -12,11 +12,11 @@ export function featureList(f) {
     UNLIMITED(f.dm_monthly_limit) ? null : `${fmt(f.dm_monthly_limit)} DMs a month`,
   ].filter(Boolean).join(', ')
   return [
+    { on: f.schedule_posts_per_month != null, text: f.schedule_trial_days ? `Schedule posts to Instagram, LinkedIn and YouTube: free for ${f.schedule_trial_days} days` : `Schedule posts to Instagram, LinkedIn and YouTube: ${f.schedule_posts_per_month} a month, ${f.schedule_videos_per_month} of them videos` },
     { on: true, text: n(f.max_pages, 'bio page', 'bio pages') },
     { on: true, text: `${n(f.max_site_pages, 'sub-page', 'sub-pages')} per page` },
     { on: true, text: `${n(f.max_products, 'live product', 'live products')}` },
     { on: true, text: f.commission_pct != null ? `${f.commission_pct}% platform charge on sales, the rest paid to your UPI in 2 working days` : 'No platform charge on sales' },
-    { on: f.schedule_posts_per_month != null, text: f.schedule_trial_days ? `Schedule posts to Instagram, LinkedIn and YouTube: free for ${f.schedule_trial_days} days` : `Schedule posts to Instagram, LinkedIn and YouTube: ${f.schedule_posts_per_month} a month, ${f.schedule_videos_per_month} of them videos` },
     { on: f.forms_active_max != null, text: f.forms_per_month != null ? `Public forms: ${f.forms_per_month} new forms a month, ${f.forms_active_max} active at a time, CSV download` : `Public forms: unlimited to create, ${f.forms_active_max} active at a time, CSV download` },
     { on: true, text: dmLimits },
     { on: !!f.dm_advanced, text: 'Story & DM keyword automations, follow to unlock, lead capture' },
@@ -41,10 +41,10 @@ export function shortFeatures(f) {
   const dm = UNLIMITED(f.max_automations) ? 'Unlimited DM automations' : `${f.max_automations} comment → DM automations, free`
   const days = (f.analytics_days ?? 7) >= 365 ? '1 year' : `${f.analytics_days ?? 7} days`
   return [
-    { on: true, text: `${lim(f.max_pages, 'bio page', 'bio pages')} · ${lim(f.max_products, 'product', 'products')}` },
-    { on: f.forms_active_max != null, text: f.forms_per_month != null ? `Public forms: ${f.forms_per_month} new a month` : 'Public forms: unlimited' },
-    { on: true, text: dm },
     { on: f.schedule_posts_per_month != null, text: f.schedule_trial_days ? `Post scheduler (Instagram, LinkedIn, YouTube): ${f.schedule_trial_days} day free trial` : `Post scheduler (Instagram, LinkedIn, YouTube): ${f.schedule_posts_per_month} posts, ${f.schedule_videos_per_month} videos a month` },
+    { on: true, text: `${lim(f.max_pages, 'bio page', 'bio pages')} · ${lim(f.max_products, 'product', 'products')}` },
+    { on: true, text: dm },
+    { on: f.forms_active_max != null, text: f.forms_per_month != null ? `Public forms: ${f.forms_per_month} new a month` : 'Public forms: unlimited' },
     { on: true, text: f.commission_pct != null ? `${f.commission_pct}% platform charge on sales` : 'No platform charge' },
     { on: !!f.whatsapp, text: 'WhatsApp alerts on top of email' },
     { on: !!(f.custom_domain && f.remove_branding), text: 'Your own domain, no branding' },

@@ -10,7 +10,8 @@ import { APP_NAME } from '../lib/config'
 // Which topic each page belongs to. A page that is not listed here lands in "More".
 const TOPICS = [
   ['Instagram automation', ['instagram-comment-to-dm-automation', 'how-to-set-up-comment-to-dm', 'instagram-auto-reply-comments', 'instagram-dm-keywords-that-convert', 'manychat-alternative-india']],
-  ['Post scheduler', ['instagram-post-scheduler', 'how-to-schedule-instagram-posts', 'schedule-instagram-reels-free']],
+  ['Post scheduler', ['schedule-posts-instagram-linkedin-youtube', 'batch-content-save-time-creators', 'instagram-post-scheduler', 'how-to-schedule-instagram-posts', 'schedule-instagram-reels-free', 'schedule-linkedin-posts', 'schedule-youtube-videos-and-shorts']],
+  ['Forms', ['free-online-form-builder-india', 'form-templates-for-creators']],
   ['Link in bio', ['link-in-bio-for-indian-creators', 'how-to-add-link-in-bio-instagram', 'link-in-bio-ideas', 'best-link-in-bio-tools-india', 'link-in-bio-templates', 'linktree-alternative-india', 'free-link-in-bio']],
   ['Sell and grow', ['sell-on-instagram-with-upi', 'creator-media-kit-generator']],
 ]
@@ -48,7 +49,7 @@ export default function Blog() {
   const shown = cards.filter((c) => (topic === 'All' || c.topic === topic) && (!q.trim() || `${c.title} ${c.text}`.toLowerCase().includes(q.trim().toLowerCase())))
 
   useEffect(() => {
-    const description = `Guides for Indian creators: Instagram comment to DM automation, the free post scheduler, link in bio, selling with UPI and more, from ${APP_NAME}.`
+    const description = `Guides for Indian creators: Instagram comment to DM automation, the Instagram, LinkedIn and YouTube post scheduler, free forms, link in bio, selling with UPI and more, from ${APP_NAME}.`
     applySeo({ title: `Blog: Guides for Indian Creators | ${APP_NAME}`, description, path: '/blog' })
     setJsonLd({
       '@context': 'https://schema.org',

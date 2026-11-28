@@ -3,6 +3,7 @@
 // Keep every claim true to what the product does today.
 
 import { SEO_PAGES_MORE } from './seoPagesMore.js'
+import { SEO_PAGES_SCHEDULER } from './seoPagesScheduler.js'
 
 const BASE_PAGES = [
   {
@@ -196,6 +197,6 @@ const BASE_PAGES = [
   },
 ]
 
-export const SEO_PAGES = [...BASE_PAGES, ...SEO_PAGES_MORE]
+export const SEO_PAGES = [...BASE_PAGES, ...SEO_PAGES_MORE, ...SEO_PAGES_SCHEDULER]
 
 export const findSeoPage = (slug) => SEO_PAGES.find((p) => p.slug === slug)
