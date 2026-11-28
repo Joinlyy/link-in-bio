@@ -83,24 +83,27 @@ function Hero() {
               <IndianRupee className="size-4 sm:size-5" /> Get paid by UPI
             </span>
           </div>
-          <h1 className="display-xl mt-6">
+          <h1 className="display-lg mt-6">
             Create once.
             <br />
             <span className="display-italic">Post everywhere. Get paid.</span>
           </h1>
-          <div className="relative mt-8 overflow-hidden rounded-3xl bg-lilac-100 p-6 sm:p-8 lg:mt-auto">
+          <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-ink-600 sm:text-lg">
+            <b className="font-bold text-ink">Turn followers into customers with Joinlyy.</b> Build a fully customizable link in bio page for your Instagram, LinkedIn and YouTube profiles, schedule your posts and get paid by UPI. In Hindi and English.
+          </p>
+          <div className="relative mt-7 overflow-hidden rounded-3xl bg-lilac-100 p-5 sm:p-7 lg:mt-auto">
             <svg className="pointer-events-none absolute -right-10 -bottom-6 w-[420px] text-white/70" viewBox="0 0 400 120" fill="none" aria-hidden>
               <path d="M0 90 C 80 10, 140 130, 220 60 S 340 20, 400 70" stroke="currentColor" strokeWidth="14" strokeLinecap="round" />
             </svg>
-            <p className="relative max-w-lg text-[16px] leading-relaxed text-ink-700 sm:text-[17px]">
-              Turn followers into customers with Joinlyy. Build a fully customizable link in bio page for your Instagram, LinkedIn and YouTube profiles, schedule your posts and get paid by UPI. In Hindi and English.
-            </p>
-            <div className="relative mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <p className="eyebrow relative text-ink-500">Claim your link</p>
+            <div className="relative mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
               <ClaimBox />
             </div>
-            <p className="relative mt-3 flex items-center gap-2 text-sm text-ink-500">
-              <ArrowDown className="size-4" /> Free to start. Live in 2 minutes. No card needed.
-            </p>
+            <ul className="relative mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-sm font-medium text-ink-600">
+              {['Free to start', 'Live in 2 minutes', 'No card needed'].map((t) => (
+                <li key={t} className="flex items-center gap-1.5"><Check className="size-4 text-ink" strokeWidth={3} /> {t}</li>
+              ))}
+            </ul>
           </div>
         </div>
         <div className="relative flex items-center justify-center lg:justify-end">
