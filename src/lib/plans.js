@@ -75,6 +75,7 @@ export const COMPARE = [
     ['Follow to unlock, lead capture, follow-ups', (f) => !!f.dm_advanced],
     ['Post scheduler (Instagram, LinkedIn, YouTube)', (f) => (f.schedule_trial_days ? `${f.schedule_trial_days} day free trial` : 'Included')],
     ['Scheduled posts a month', (f) => (f.schedule_posts_per_month != null ? String(f.schedule_posts_per_month) : '—')],
+    ['Scheduled posts a day', (f) => (f.ig_posts_per_day != null ? String(f.ig_posts_per_day) : '—')],
     ['Scheduled videos a month', (f) => (f.schedule_videos_per_month != null ? String(f.schedule_videos_per_month) : '—')],
     ['Multi-photo carousels and Reels', () => true],
     ['Public forms: new forms a month', (f) => (f.forms_per_month != null ? String(f.forms_per_month) : 'Unlimited')],
