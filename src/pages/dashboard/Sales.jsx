@@ -436,7 +436,10 @@ function Payouts() {
 
 export default function Sales() {
   const { page, canEdit } = usePage()
-  const [tab, setTab] = useState('orders')
+  const [tab, setTab] = useState(() => {
+    const t = new URLSearchParams(window.location.search).get('tab')
+    return TABS.some((x) => x.key === t) ? t : 'orders'
+  })
   const [orders, setOrders] = useState(null)
   const patchOrder = useCallback((id, patch) => setOrders((list) => list.map((o) => (o.id === id ? { ...o, ...patch } : o))), [])
 

@@ -120,7 +120,7 @@ function FreeAutomation() {
   const points = [
     'Comment “GUIDE” on any post or Reel, and the link lands in their DMs',
     'A friendly public reply under the comment, written by you',
-    '10 automations and 1,000 DMs a month, free forever',
+    'Comment to DM automation on 30 posts and 1,000 DMs a month, free forever',
   ]
   return (
     <section className="relative overflow-hidden rounded-3xl bg-ink p-7 text-white sm:p-12">
@@ -175,7 +175,7 @@ function FreeScheduler() {
   const points = [
     'Upload photos, a multi-photo carousel or a Reel, write the caption, pick the time',
     'Joinlyy publishes it to your Instagram for you, even while you sleep',
-    'Free: 1 post a day and 15 Reels a month. Creator: 3 a day, 40 Reels. Pro: 3 a day, 50 Reels',
+    'Free for 10 days (30 posts, 20 videos). Creator: 60 posts and 45 videos a month, 6 a day. Pro: 90 posts and 60 videos, 10 a day',
   ]
   return (
     <section className="relative overflow-hidden rounded-3xl bg-lilac-100 p-7 sm:p-12">
@@ -229,7 +229,7 @@ function FreeScheduler() {
 function Features() {
   const items = [
     { icon: IndianRupee, title: 'Get paid by UPI', text: 'Buyers pay by UPI, card or net banking and get access at once. After our platform charge (15%, 10% or 5% by plan) your earning is sent to your UPI ID within 2 working days.', cls: 'bg-lilac-100' },
-    ...(INSTAGRAM_ENABLED ? [{ icon: CalendarClock, title: 'Instagram post scheduler', text: 'Schedule photos, carousels and Reels, and Joinlyy posts them for you. Free: 1 post a day and 15 Reels a month.', cls: 'bg-lime' }] : []),
+    ...(INSTAGRAM_ENABLED ? [{ icon: CalendarClock, title: 'Instagram post scheduler', text: 'Schedule photos, carousels, Reels and videos to Instagram, LinkedIn and YouTube, and Joinlyy posts them for you. Free for your first 10 days.', cls: 'bg-lime' }] : []),
     { icon: Download, title: 'Digital products', text: 'PDFs, presets, templates and bundles, delivered through secure, expiring download links.', cls: 'bg-white' },
     { icon: Sparkles, title: 'Courses & brand picks', text: 'List your course or a product you recommend with its price and a buy link. Buyers pay on your platform or the brand’s site.', cls: 'bg-white' },
     { icon: CalendarDays, title: '1:1 calls & webinars', text: 'Paid sessions with IST time slots and meeting links, or webinars with limited seats.', cls: 'bg-lime' },
@@ -543,9 +543,9 @@ function Trust() {
 
 const FAQ = [
   ['What is a link in bio?', 'One link you put in your Instagram, YouTube or WhatsApp bio. It opens a page with everything you want to share: products, bookings, videos, WhatsApp chat and more.'],
-  ['Is it really free?', `Yes. The free plan includes your website, products, bookings, lead capture, analytics and media kit${INSTAGRAM_ENABLED ? ', plus up to 10 comment-to-DM automations' : ''}. Paid plans raise the limits and add extras like your own domain, and WhatsApp alerts on Pro.`],
+  ['Is it really free?', `Yes. The free plan includes your website, products, bookings, lead capture, analytics and media kit${INSTAGRAM_ENABLED ? ', plus comment-to-DM automation on up to 30 posts' : ''}. Paid plans raise the limits and add extras like your own domain, and WhatsApp alerts on Pro.`],
   ['How do I get paid, and do you take a cut?', 'Buyers pay on your page by UPI, card or net banking, and their access opens at once. We keep a platform charge of 15% on Starter, 10% on Creator and 5% on Pro, and send the rest to your UPI ID within 2 working days of each sale. The price you set is final: add GST yourself if it applies to you, we never add anything on top.'],
-  ...(INSTAGRAM_ENABLED ? [['Can I schedule Instagram posts?', 'Yes, on every plan. Upload photos, a carousel of up to 10 photos or a Reel, write the caption and pick a time, and Joinlyy publishes it to your connected Instagram account. Starter allows 1 post a day and 15 Reels a month, Creator 3 a day and 40 Reels, Pro 3 a day and 50 Reels.']] : []),
+  ...(INSTAGRAM_ENABLED ? [['Can I schedule Instagram posts?', 'Yes. Upload photos, a carousel of up to 10 photos or a Reel, write the caption and pick a time, and Joinlyy publishes it to your connected Instagram, LinkedIn and YouTube accounts. It is free for your first 10 days (30 posts, 20 of them videos). After that Creator allows 60 posts and 45 videos a month, up to 6 a day, and Pro 90 posts and 60 videos, up to 10 a day.']] : []),
   ['What is your refund policy?', 'Refund requests for a purchase from a creator are handled by email. Send the creator’s name, the product and a screenshot of your payment to support@joinlyy.com. Read the full refund policy at /refund-policy.'],
   ...(INSTAGRAM_ENABLED
     ? [['How does comment-to-DM work?', 'Connect your Instagram Creator or Business account, pick a keyword like “GUIDE” and write your message. When someone comments it, they get a DM with your link. We follow Instagram’s rules: one private reply per comment, within seven days.']]

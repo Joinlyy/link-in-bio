@@ -79,7 +79,7 @@ export default function Overview() {
   const [sessions, setSessions] = useState([])
   useEffect(() => {
     supabase.from('bookings').select('id, order_id, starts_at, buyer_name, buyer_email, products(title), orders(status)').eq('page_id', page.id).eq('status', 'confirmed')
-      .gte('starts_at', new Date(Date.now() - 2 * 3600_000).toISOString()).order('starts_at').limit(8).then(({ data }) => setSessions((data || []).filter((b) => !b.order_id || b.orders?.status === 'paid').slice(0, 4)))
+      .gte('starts_at', new Date(Date.now() - 2 * 3600_000).toISOString()).order('starts_at').limit(12).then(({ data }) => setSessions((data || []).filter((b) => !b.order_id || b.orders?.status === 'paid').slice(0, 5)))
   }, [page.id])
 
   // Google sign-ups can't carry ?ref= metadata — claim it once after login
@@ -117,7 +117,7 @@ export default function Overview() {
         <Card className="p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <p className="flex items-center gap-2 font-display text-lg font-bold"><CalendarCheck className="size-5" /> Upcoming sessions</p>
-            <Link to="/dashboard/sales" className="text-sm font-semibold underline underline-offset-2">All bookings</Link>
+            <Link to="/dashboard/sales?tab=bookings" className="text-sm font-semibold underline underline-offset-2">All bookings</Link>
           </div>
           <ul className="mt-3 divide-y divide-ink/5">
             {sessions.map((b) => (

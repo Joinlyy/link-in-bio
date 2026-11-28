@@ -31,7 +31,7 @@ const BASE_PAGES = [
     faq: [
       ['Is Joinlyy free?', 'Yes. The Starter plan is free, with one page, free comment to DM automation and the core selling tools. Paid plans add more automations, longer history, higher posting limits and extras, and Pro adds WhatsApp alerts.'],
       ['Can I take UPI payments?', 'Yes. Buyers pay at checkout by UPI, card or net banking, and we send your earning to your UPI ID within 2 working days, after a platform charge of 15%, 10% or 5% by plan.'],
-      ['Can I schedule Instagram posts?', 'Yes, on every plan. Upload photos, a carousel or a Reel, pick a time and Joinlyy posts it for you. Starter allows 1 post a day and 15 Reels a month.'],
+      ['Can I schedule Instagram posts?', 'Yes. Upload photos, a carousel or a Reel, pick a time and Joinlyy posts it for you. It is free for your first 10 days (30 posts, 20 of them videos), then Creator and Pro plans keep it going with higher limits.'],
       ['Does it work in Hindi?', 'Yes. Pages, buttons and several templates are available in Hindi and English.'],
       ['Do I need to know how to code?', 'No. Pick a template, add your links and products and publish. Most creators finish in about ten minutes.'],
     ],
@@ -182,7 +182,7 @@ const BASE_PAGES = [
     intro: 'The Starter plan is free, with no time limit. You get a full link in bio page, selling tools and Instagram comment to DM automation, so you can grow before you pay anything.',
     sections: [
       { h2: 'Included on Starter, free', body: [
-        { list: ['One link in bio page with all 33 templates', 'Unlimited links, social icons and embeds', 'Free comment to DM automation (10 automations, 1,000 DMs a month)', 'Free Instagram post scheduler: 1 post a day and 15 Reels a month', 'Digital products, paid sessions and lead forms', 'Media kit and PDF download', 'Page analytics and a Hindi and English interface'] },
+        { list: ['One link in bio page with all 33 templates', 'Unlimited links, social icons and embeds', 'Free comment to DM automation (30 posts, 1,000 DMs a month)', 'Post scheduler free for 10 days (Instagram, LinkedIn, YouTube)', 'Digital products, paid sessions and lead forms', 'Media kit and PDF download', 'Page analytics and a Hindi and English interface'] },
       ] },
       { h2: 'Upgrade when it makes sense', body: [
         'Creator is ₹199 a month (list price ₹299) and Pro is ₹399 a month (list price ₹599), with two months free on yearly billing. Paid plans add more automations and DMs, higher Instagram posting limits, coupons and offers, longer analytics history, lead export, team access and removing our branding.',

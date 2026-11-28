@@ -4,17 +4,17 @@
 export const SEO_PAGES_MORE = [
   {
     slug: 'instagram-post-scheduler',
-    title: 'Free Instagram Post Scheduler for Indian Creators: Photos, Carousels & Reels | Joinlyy',
-    description: 'Schedule Instagram photos, carousels and Reels and let Joinlyy post them for you. Free on every plan: 1 post a day and 15 Reels a month. Made in India.',
-    h1: 'A free Instagram post scheduler that posts for you',
+    title: 'Instagram Post Scheduler for Indian Creators: Free for 10 Days | Joinlyy',
+    description: 'Schedule Instagram photos, carousels and Reels, plus LinkedIn and YouTube posts, and let Joinlyy post them for you. Free for your first 10 days. Made in India.',
+    h1: 'An Instagram post scheduler that posts for you',
     kicker: 'Auto-post',
-    intro: 'Upload your photos or Reel, write the caption, pick a time and Joinlyy publishes it to your Instagram account. It is free on every plan, and it sits in the same account as your link in bio, your comment to DM automation and your store.',
+    intro: 'Upload your photos or Reel, write the caption, pick a time and Joinlyy publishes it to your Instagram account. It is free for your first 10 days, then part of the Creator and Pro plans, and it sits in the same account as your link in bio, your comment to DM automation and your store.',
     sections: [
       { h2: 'What you can schedule', body: [
         { list: ['Single photos', 'Carousels with 2 to 10 photos in one swipeable post', 'Reels (MP4 videos up to 50 MB)', 'Captions with hashtags, up to 2,200 characters', 'A time in India time, up to 75 days ahead, or Post now'] },
       ] },
       { h2: 'Limits by plan', body: [
-        { list: ['Starter, free: 1 post a day and 15 Reels a month', 'Creator, Rs 199 a month: 3 posts a day and 40 Reels a month', 'Pro, Rs 399 a month: 3 posts a day and 50 Reels a month'] },
+        { list: ['Starter, free: a 10 day trial with up to 30 posts, 20 of them videos, 3 posts a day', 'Creator, Rs 199 a month: 60 posts and 45 videos a month, 6 posts a day', 'Pro, Rs 399 a month: 90 posts and 60 videos a month, 10 posts a day'] },
         'Cancelled and failed posts do not count towards your limits.',
       ] },
       { h2: 'Safe and simple', body: [
@@ -25,7 +25,7 @@ export const SEO_PAGES_MORE = [
       ] },
     ],
     faq: [
-      ['Is the Instagram post scheduler free?', 'Yes. Every plan includes it. Starter allows 1 post a day and 15 Reels a month, and the paid plans allow more.'],
+      ['Is the Instagram post scheduler free?', 'It is free for your first 10 days, with up to 30 posts and 20 videos. After that it is included in the Creator and Pro plans with higher limits.'],
       ['Can I schedule Reels and carousels?', 'Yes. You can schedule single photos, carousels of up to 10 photos and Reels.'],
       ['Do I need a Business or Creator account?', 'Yes. Instagram only allows publishing through its API for professional (Business or Creator) accounts.'],
       ['Is my account safe?', 'Joinlyy connects through Instagram\'s official login. You never share your password, and you can disconnect any time in Settings.'],
@@ -56,21 +56,21 @@ export const SEO_PAGES_MORE = [
       ] },
     ],
     faq: [
-      ['How many posts can I schedule for free?', 'On Starter you can post 1 a day and up to 15 Reels a month.'],
+      ['How many posts can I schedule for free?', 'During your 10 day free trial you can schedule up to 30 posts, 20 of them videos, and 3 a day.'],
       ['Can I schedule in advance?', 'Yes, up to 75 days ahead, and up to 30 posts can wait at a time.'],
     ],
     related: ['instagram-post-scheduler', 'schedule-instagram-reels-free', 'how-to-set-up-comment-to-dm'],
   },
   {
     slug: 'schedule-instagram-reels-free',
-    title: 'Schedule Instagram Reels for Free: 15 Reels a Month on Joinlyy',
-    description: 'Schedule Instagram Reels for free: 15 a month on Starter, 40 on Creator and 50 on Pro. Upload an MP4, write the caption and Joinlyy posts it for you.',
-    h1: 'Schedule Instagram Reels for free',
+    title: 'Schedule Instagram Reels: Free for 10 Days, Then 45 a Month | Joinlyy',
+    description: 'Schedule Instagram Reels free for 10 days (20 videos), then 45 videos a month on Creator and 60 on Pro. Upload an MP4, write the caption and Joinlyy posts it for you.',
+    h1: 'Schedule Instagram Reels',
     kicker: 'Reels',
-    intro: 'Reels work best when you post on a steady schedule. Joinlyy lets you upload a Reel in advance and publishes it at the time you pick, with no cost on the Starter plan.',
+    intro: 'Reels work best when you post on a steady schedule. Joinlyy lets you upload a Reel in advance and publishes it at the time you pick. The first 10 days are free.',
     sections: [
       { h2: 'Reel limits', body: [
-        { list: ['Starter, free: 15 Reels a month', 'Creator, Rs 199 a month: 40 Reels a month', 'Pro, Rs 399 a month: 50 Reels a month'] },
+        { list: ['Starter, free for 10 days: up to 20 videos', 'Creator, Rs 199 a month: 45 videos a month', 'Pro, Rs 399 a month: 60 videos a month'] },
         'Reels are MP4 videos up to 50 MB. Your file is deleted from our storage after it is published.',
       ] },
       { h2: 'Turn Reel viewers into leads', body: [
@@ -78,7 +78,7 @@ export const SEO_PAGES_MORE = [
       ] },
     ],
     faq: [
-      ['Is scheduling Reels free?', 'Yes, 15 Reels a month are free on Starter.'],
+      ['Is scheduling Reels free?', 'It is free for your first 10 days, with up to 20 videos. After that Creator allows 45 videos a month and Pro 60.'],
       ['Can I post a Reel right now?', 'Yes. Choose Post now instead of a time.'],
     ],
     related: ['instagram-post-scheduler', 'instagram-comment-to-dm-automation', 'instagram-dm-keywords-that-convert'],

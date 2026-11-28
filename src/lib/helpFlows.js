@@ -331,7 +331,7 @@ export const FLOWS = {
       {
         name: 'Your limits',
         steps: [
-          { t: 'Free: 1 post a day, 15 Reels a month', d: 'Creator: 3 a day, 40 Reels. Pro: 3 a day, 50 Reels.' },
+          { t: 'Free for 10 days: 30 posts, 20 videos', d: 'Creator: 60 posts and 45 videos a month, 6 a day. Pro: 90 posts and 60 videos, 10 a day.' },
         ],
       },
     ],
