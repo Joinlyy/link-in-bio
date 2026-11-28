@@ -75,7 +75,7 @@ function Hero() {
               <CalendarClock className="size-3.5 sm:size-4" /> Post scheduler free for 10 days
             </span>
             {INSTAGRAM_ENABLED && (
-              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[15px] font-bold text-white sm:px-5 sm:py-3 sm:text-lg">
+              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-ink px-3.5 py-2 text-[13px] font-bold text-white sm:px-4 sm:py-2 sm:text-[15px]">
                 <MessageCircle className="size-3.5 sm:size-4" /> Free comment to DM automation
               </span>
             )}
