@@ -16,6 +16,8 @@ const LIMIT_FIELDS = [
   ['schedule_posts_per_month', 'Scheduled posts / month'],
   ['schedule_videos_per_month', 'Scheduled videos / month'],
   ['schedule_trial_days', 'Scheduler free trial (days)'],
+  ['forms_per_month', 'New forms / month'],
+  ['forms_active_max', 'Active forms at a time'],
   ['analytics_days', 'Analytics days'],
   ['commission_pct', 'Commission %'],
 ]

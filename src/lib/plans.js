@@ -17,6 +17,7 @@ export function featureList(f) {
     { on: true, text: `${n(f.max_products, 'live product', 'live products')}` },
     { on: true, text: f.commission_pct != null ? `${f.commission_pct}% platform charge on sales, the rest paid to your UPI in 2 working days` : 'No platform charge on sales' },
     { on: f.schedule_posts_per_month != null, text: f.schedule_trial_days ? `Schedule posts to Instagram, LinkedIn and YouTube: free for ${f.schedule_trial_days} days` : `Schedule posts to Instagram, LinkedIn and YouTube: ${f.schedule_posts_per_month} a month, ${f.schedule_videos_per_month} of them videos` },
+    { on: f.forms_active_max != null, text: f.forms_per_month != null ? `Public forms: ${f.forms_per_month} new forms a month, ${f.forms_active_max} active at a time, CSV download` : `Public forms: unlimited to create, ${f.forms_active_max} active at a time, CSV download` },
     { on: true, text: dmLimits },
     { on: !!f.dm_advanced, text: 'Story & DM keyword automations, follow to unlock, lead capture' },
     { on: true, text: 'Email alerts for orders, leads and posts' },
@@ -41,6 +42,7 @@ export function shortFeatures(f) {
   const days = (f.analytics_days ?? 7) >= 365 ? '1 year' : `${f.analytics_days ?? 7} days`
   return [
     { on: true, text: `${lim(f.max_pages, 'bio page', 'bio pages')} · ${lim(f.max_products, 'product', 'products')}` },
+    { on: f.forms_active_max != null, text: f.forms_per_month != null ? `Public forms: ${f.forms_per_month} new a month` : 'Public forms: unlimited' },
     { on: true, text: dm },
     { on: f.schedule_posts_per_month != null, text: f.schedule_trial_days ? `Post scheduler (Instagram, LinkedIn, YouTube): ${f.schedule_trial_days} day free trial` : `Post scheduler (Instagram, LinkedIn, YouTube): ${f.schedule_posts_per_month} posts, ${f.schedule_videos_per_month} videos a month` },
     { on: true, text: f.commission_pct != null ? `${f.commission_pct}% platform charge on sales` : 'No platform charge' },
@@ -75,6 +77,9 @@ export const COMPARE = [
     ['Scheduled posts a month', (f) => (f.schedule_posts_per_month != null ? String(f.schedule_posts_per_month) : '—')],
     ['Scheduled videos a month', (f) => (f.schedule_videos_per_month != null ? String(f.schedule_videos_per_month) : '—')],
     ['Multi-photo carousels and Reels', () => true],
+    ['Public forms: new forms a month', (f) => (f.forms_per_month != null ? String(f.forms_per_month) : 'Unlimited')],
+    ['Public forms: active at a time', (f) => (f.forms_active_max != null ? String(f.forms_active_max) : '—')],
+    ['Form responses as CSV', () => true],
     ['Profile import, media kit, latest Reel', () => true],
   ] },
   { group: 'Alerts & audience', rows: [

@@ -5,7 +5,7 @@
       "destination": "/api/sitemap"
     },
     {
-      "source": "/((?!assets/|api/|dashboard|admin|signin|signup|forgot-password|reset-password|auth/|onboarding|instagram/|invoices/|order/|sitemap\\.xml|robots\\.txt).*)",
+      "source": "/((?!assets/|api/|dashboard|admin|signin|signup|forgot-password|reset-password|auth/|onboarding|instagram/|invoices/|order/|f/|sitemap\\.xml|robots\\.txt).*)",
       "destination": "/api/seo?path=/$1"
     },
     {

@@ -64,6 +64,9 @@ const Invoices = lazy(() => import('./pages/dashboard/Invoices'))
 const InvoicePrint = lazy(() => import('./pages/dashboard/InvoicePrint'))
 const OrderInvoicePage = lazy(() => import('./pages/OrderInvoicePage'))
 const Audience = lazy(() => import('./pages/dashboard/Audience'))
+const Forms = lazy(() => import('./pages/dashboard/Forms'))
+const AdminForms = lazy(() => import('./pages/admin/AdminForms'))
+const FormPage = lazy(() => import('./pages/FormPage'))
 const Connections = lazy(() => import('./pages/dashboard/Connections'))
 const Referrals = lazy(() => import('./pages/dashboard/Referrals'))
 const Billing = lazy(() => import('./pages/dashboard/Billing'))
@@ -109,6 +112,7 @@ export default function App() {
           <Route path="/data-deletion" element={<DataDeletion />} />
           <Route path="/academy" element={<Academy />} />
           <Route path="/academy/:slug" element={<Academy />} />
+          <Route path="/f/:slug" element={<FormPage />} />
           <Route path="/:username" element={<PublicPage />} />
           <Route path="/:username/media-kit" element={<MediaKit />} />
           <Route path="/:username/p/:productId" element={<ProductPage />} />
@@ -149,6 +153,7 @@ export default function App() {
               <Route path="messages" element={<Support />} />
               <Route path="invoices" element={<Invoices />} />
               <Route path="audience" element={<Audience />} />
+              <Route path="forms" element={<Forms />} />
               <Route path="referrals" element={<Referrals />} />
               <Route path="billing" element={<Billing />} />
               <Route path="payouts" element={<Payouts />} />
@@ -164,6 +169,7 @@ export default function App() {
             <Route path="/admin" element={<RequireAuth><RequireAdmin><AdminLayout /></RequireAdmin></RequireAuth>}>
               <Route index element={<AdminOverview />} />
               <Route path="creators" element={<AdminCreators />} />
+              <Route path="forms" element={<AdminForms />} />
               <Route path="reports" element={<AdminReports />} />
               <Route path="domains" element={<AdminDomains />} />
               <Route path="messages" element={<AdminMessages />} />

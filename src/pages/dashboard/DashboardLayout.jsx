@@ -32,7 +32,7 @@ const NAV = [
     // One place for the people who follow you and the brands who write to you: pick a side, then a tab
     to: '/dashboard/audience', label: 'Brands & Audience', icon: Users,
     sides: [
-      { label: 'Audience', icon: Users, tabs: [['/dashboard/audience', 'Everyone'], ['/dashboard/leads', 'Leads']] },
+      { label: 'Audience', icon: Users, tabs: [['/dashboard/audience', 'Everyone'], ['/dashboard/leads', 'Leads'], ['/dashboard/forms', 'Forms']] },
       { label: 'Brands', icon: BriefcaseBusiness, tabs: [['/dashboard/deals', 'Collabs'], ['/dashboard/brand-form', 'Brand form'], ['/dashboard/invoices', 'Invoices'], ['/dashboard/media-kit', 'Media kit']] },
     ],
   },

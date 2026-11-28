@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom'
 import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { newCard } from './blockTypes'
 import ImageInput from '../../components/ImageInput'
 import { Button, Input, Select, Textarea, Toggle } from '../../components/ui'
 import { usePage } from '../../context/PageContext'
+import { useAuth } from '../../context/AuthContext'
+import { supabase } from '../../lib/supabase'
 import { instagramEmbed, isValidUrl, normalizeUrl, spotifyEmbed, youtubeId } from '../../lib/embeds'
 
 const LINK_TOOLS = {
@@ -13,15 +15,34 @@ const LINK_TOOLS = {
   meeting: [['Google Meet', 'https://meet.new'], ['Zoom meeting', 'https://zoom.us/meeting/schedule']],
 }
 
-/** Free tools that create the link a button needs, opened in a new tab */
-function LinkTools({ tools = ['form', 'booking', 'meeting'] }) {
+/** Free tools that create the link a button needs, opened in a new tab. "My Joinlyy forms" fills the link with one of your own forms. */
+function LinkTools({ tools = ['form', 'booking', 'meeting'], onPick }) {
+  const { user } = useAuth()
+  const [mine, setMine] = useState([])
+  const wantsForms = tools.includes('form')
+  useEffect(() => {
+    if (!wantsForms || !user) return
+    supabase.from('forms').select('title, slug').eq('is_active', true).order('created_at', { ascending: false }).then(({ data }) => setMine(data || []))
+  }, [wantsForms, user])
   return (
-    <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-500">
-      <span>No link yet? Create one:</span>
-      {tools.flatMap((key) => LINK_TOOLS[key]).map(([name, url]) => (
-        <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline underline-offset-2">{name}</a>
-      ))}
-    </p>
+    <div className="mt-1.5 space-y-1.5 text-xs text-ink-500">
+      <p className="flex flex-wrap gap-x-3 gap-y-1">
+        <span>No link yet? Create one:</span>
+        {wantsForms && <Link to="/dashboard/forms" className="font-semibold text-ink underline underline-offset-2">Joinlyy form (free)</Link>}
+        {tools.flatMap((key) => LINK_TOOLS[key]).map(([name, url]) => (
+          <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline underline-offset-2">{name}</a>
+        ))}
+      </p>
+      {wantsForms && onPick && mine.length > 0 && (
+        <label className="flex flex-wrap items-center gap-2">
+          <span>Or use one of your Joinlyy forms:</span>
+          <select className="rounded-full bg-cream px-3 py-1.5 text-xs font-semibold text-ink" value="" onChange={(e) => e.target.value && onPick(`${window.location.origin}/f/${e.target.value}`)}>
+            <option value="">Choose a form…</option>
+            {mine.map((f) => <option key={f.slug} value={f.slug}>{f.title}</option>)}
+          </select>
+        </label>
+      )}
+    </div>
   )
 }
 
@@ -39,7 +60,7 @@ function FormChoice({ d, set, builtIn }) {
       {action === 'link' && (
         <div>
           <UrlInput label="Your form or link" placeholder="https://forms.gle/…" value={d.url} onChange={(url) => set({ url })} hint={d.url ? undefined : 'Until you add a link, this keeps using the built-in form.'} />
-          <LinkTools tools={['form', 'booking']} />
+          <LinkTools tools={['form', 'booking']} onPick={(url) => set({ url })} />
         </div>
       )}
     </div>
@@ -176,7 +197,7 @@ function CardEditor({ item, index, total, update, remove, move, products }) {
               <Textarea label="Details" rows={4} maxLength={2000} placeholder="What it is, who it’s for, what they get…" value={item.details || ''} onChange={(e) => update({ details: e.target.value })} />
               <div>
                 <UrlInput label="Button link (optional)" value={item.url} onChange={(url) => update({ url })} />
-                <LinkTools />
+                <LinkTools onPick={(url) => update({ url })} />
               </div>
               {item.url && <Input label="Button name" maxLength={30} placeholder="Continue" value={item.button || ''} onChange={(e) => update({ button: e.target.value })} />}
             </>
@@ -184,7 +205,7 @@ function CardEditor({ item, index, total, update, remove, move, products }) {
           {action === 'link' && (
             <div>
               <UrlInput label="Link" value={item.url} onChange={(url) => update({ url })} />
-              <LinkTools />
+              <LinkTools onPick={(url) => update({ url })} />
             </div>
           )}
           {action === 'product' && (
@@ -243,7 +264,7 @@ function LinkTarget({ d, set }) {
       ) : (
         <div>
           <UrlInput value={d.url} onChange={(url) => set({ url })} />
-          <LinkTools />
+          <LinkTools onPick={(url) => set({ url })} />
         </div>
       )}
     </>
@@ -380,7 +401,7 @@ export default function BlockFields({ block, onChange }) {
           <Input label="Text after it ends" maxLength={60} placeholder="It’s live!" value={d.ended_text || ''} onChange={(e) => set({ ended_text: e.target.value })} />
           <div className="sm:col-span-2">
             <UrlInput label="Button link (optional)" value={d.url} onChange={(url) => set({ url })} />
-            <LinkTools />
+            <LinkTools onPick={(url) => set({ url })} />
           </div>
           <Input label="Button label" maxLength={30} placeholder="Set a reminder" value={d.button || ''} onChange={(e) => set({ button: e.target.value })} />
         </div>

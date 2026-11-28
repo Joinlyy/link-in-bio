@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { askConfirm } from '../../components/ui'
-import { Activity, Ban, CreditCard, LifeBuoy, Wallet, Crown, Flag, Gauge, LogOut, MessagesSquare, Receipt, Scale, ScrollText, ShieldAlert, Users, IndianRupee } from 'lucide-react'
+import { ClipboardList, Activity, Ban, CreditCard, LifeBuoy, Wallet, Crown, Flag, Gauge, LogOut, MessagesSquare, Receipt, Scale, ScrollText, ShieldAlert, Users, IndianRupee } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { Logo } from '../../components/icons'
 import { APP_NAME } from '../../lib/config'
@@ -11,6 +11,7 @@ import PasswordBanner from '../../components/SetPassword'
 const NAV = [
   { to: '/admin', label: 'Overview', icon: Gauge, end: true },
   { to: '/admin/creators', label: 'Creators', icon: Users },
+  { to: '/admin/forms', label: 'Public forms', icon: ClipboardList },
   { to: '/admin/support', label: 'Buyer support', icon: LifeBuoy, badge: 'tickets' },
   { to: '/admin/reports', label: 'Reports', icon: Flag },
   { to: '/admin/messages', label: 'Creator messages', icon: MessagesSquare },
