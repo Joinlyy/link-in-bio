@@ -9,10 +9,10 @@ const BASE_PAGES = [
   {
     slug: 'link-in-bio-for-indian-creators',
     title: 'Link in Bio for Indian Creators: Sell, Book & Get Paid | Joinlyy',
-    description: 'One link in bio to get paid by UPI, sell digital products, book calls, schedule Instagram posts and auto-DM every comment. Built for Indian creators, in Hindi and English. Free to start.',
+    description: 'One link in bio to get paid by UPI, sell digital products, book calls, schedule posts to Instagram, LinkedIn and YouTube and auto-DM every comment. Built for Indian creators, in Hindi and English. Free to start.',
     h1: 'The link in bio built for Indian creators',
     kicker: 'Link in bio',
-    intro: 'Joinlyy turns the one link in your Instagram, YouTube or WhatsApp bio into a small website that sells for you. Buyers pay by UPI, you can schedule your Instagram posts, you get an alert for every order, and you never copy-paste a payment link into a DM again.',
+    intro: 'Joinlyy turns the one link in your Instagram, YouTube or WhatsApp bio into a small website that sells for you. Buyers pay by UPI, you can schedule your posts to Instagram, LinkedIn and YouTube, you get an alert for every order, and you never copy-paste a payment link into a DM again.',
     sections: [
       { h2: 'Everything a creator needs behind one link', body: [
         'Most link pages only list links. Joinlyy lets you sell, book and collect leads from the same page, so your followers can act without leaving your bio.',
@@ -186,11 +186,11 @@ const BASE_PAGES = [
         { list: ['One link in bio page with all 33 templates', 'Unlimited links, social icons and embeds', 'Free comment to DM automation (30 posts, 1,000 DMs a month)', 'Post scheduler free for 10 days (Instagram, LinkedIn, YouTube)', 'Digital products, paid sessions and lead forms', 'Media kit and PDF download', 'Page analytics and a Hindi and English interface'] },
       ] },
       { h2: 'Upgrade when it makes sense', body: [
-        'Creator is ₹199 a month (list price ₹299) and Pro is ₹399 a month (list price ₹599), with two months free on yearly billing. Paid plans add more automations and DMs, higher Instagram posting limits, coupons and offers, longer analytics history, lead export, team access and removing our branding.',
+        'Creator is ₹199 a month (list price ₹299) and Pro is ₹399 a month (list price ₹599), with two months free on yearly billing. Paid plans add more automations and DMs, higher scheduling limits for Instagram, LinkedIn and YouTube posts, coupons and offers, longer analytics history, lead export, team access and removing our branding.',
       ] },
     ],
     faq: [
-      ['Is the free plan really free?', 'Yes, there is no trial and no card needed. Starter stays free.'],
+      ['Is the free plan really free?', 'Yes. Starter stays free with no card needed. The post scheduler is free for your first 10 days, then it needs a Creator or Pro plan.'],
       ['What do I get when I upgrade?', 'More automations and DMs, sales tools, longer analytics and priority help, and Pro adds WhatsApp alerts.'],
     ],
     related: ['link-in-bio-for-indian-creators', 'linktree-alternative-india', 'instagram-comment-to-dm-automation'],

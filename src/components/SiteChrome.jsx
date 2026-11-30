@@ -91,8 +91,10 @@ const FOOTER = [
     ['l', '/instagram-comment-to-dm-automation', 'Comment to DM automation'],
     ['l', '/how-to-set-up-comment-to-dm', 'Set up comment to DM'],
     ['l', '/instagram-dm-keywords-that-convert', 'Comment keywords'],
-    ['l', '/instagram-post-scheduler', 'Post scheduler'],
-    ['l', '/schedule-instagram-reels-free', 'Schedule Reels free'],
+    ['l', '/schedule-posts-instagram-linkedin-youtube', 'Schedule to 3 platforms'],
+    ['l', '/instagram-post-scheduler', 'Instagram post scheduler'],
+    ['l', '/schedule-instagram-reels-free', 'Schedule Reels'],
+    ['l', '/free-online-form-builder-india', 'Free form builder'],
     ['l', '/manychat-alternative-india', 'ManyChat alternative'],
   ]],
   ['Learn', [
@@ -121,7 +123,7 @@ export function SiteFooter() {
           <div className="max-w-sm">
             <Brand />
             <p className="mt-4 text-sm leading-relaxed text-ink-500">
-              The link in bio for Indian creators. Sell, book and get paid by UPI, schedule your Instagram posts and auto-reply to every comment, all free to start.
+              The link in bio for Indian creators. Schedule posts to Instagram, LinkedIn and YouTube, sell and get paid by UPI, and auto-reply to every comment. Free to start.
             </p>
             <Link to="/signup" className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-white">
               Start free <ArrowUpRight className="size-4" />

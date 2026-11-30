@@ -4,7 +4,7 @@ import { fetchDeletionStatus } from '../lib/publicApi'
 import { SiteFooter, SiteHeader } from '../components/SiteChrome'
 import { APP_NAME } from '../lib/config'
 
-const UPDATED = '26 November 2026'
+const UPDATED = '30 November 2026'
 const CONTACT = 'support@joinlyy.com'
 const OFFICER = 'Ayush Pawar'
 const ADDRESS = 'Indirapuram, Ghaziabad, Uttar Pradesh, India'
@@ -70,6 +70,9 @@ export function Privacy() {
         <li><b>Payout details:</b> the UPI ID and account name you give us so we can send your earnings, your earnings and payout history, and the payment reference of each payout. If payouts through a payment partner are switched on, your PAN, address and bank details are sent straight to that partner for verification; we keep only your name, the last four digits of the account and the verification status.</li>
         <li><b>Plan billing:</b> the plan you bought, amounts, GST, dates and payment reference. Your card, UPI or bank details are entered on Razorpay’s payment window and are never stored by us.</li>
         <li><b>Instagram, if you connect it:</b> your profile (username, name, bio, picture, account type, follower and post counts), recent posts with likes and comments counts, account reach, and an access token. We store the token on the server only.</li>
+        <li><b>LinkedIn, if you connect it:</b> your name and profile identifier, the permission to post for you, and an access token. We use it only to publish the posts you schedule. We store the token on the server only.</li>
+        <li><b>YouTube, if you connect it:</b> your Google account’s channel name, channel identifier and picture, and an access token and refresh token. We use it only to show which channel is connected and to upload the videos you choose to your channel. We do not read your videos, comments, analytics or subscribers.</li>
+        <li><b>Facebook Pages, when available:</b> the Pages you choose to share and a Page access token, used only to publish the posts you schedule to those Pages.</li>
         <li><b>Posts you schedule:</b> the photos or video you upload, the caption and the time. The files are deleted from our storage as soon as the post is published, and in any case within about 12 hours unless the post is still waiting to go out. We keep the post’s link, time, caption and status.</li>
         <li><b>Team and support:</b> invited team members’ emails and roles, and messages you send to our support.</li>
       </ul>
@@ -77,6 +80,7 @@ export function Privacy() {
       <ul>
         <li><b>Orders:</b> name, email, optional phone number, the product, amount, coupon, any note or question, the time and the payment reference. This is shared with the creator you bought from so they can deliver, support you and keep their records.</li>
         <li><b>Leads:</b> name, email and/or WhatsApp number you submit to a creator’s form, with the consent wording you agreed to.</li>
+        <li><b>Form responses:</b> when you fill in a public form made with {APP_NAME}, your name, your email and/or phone number and your answers are saved and shown to the person or business that made the form. They decide why they use them, so read their notice before you submit. We do not use form answers for advertising.</li>
         <li><b>Support requests:</b> what you write on an order page or send to {mail()}, including any screenshot you attach.</li>
       </ul>
       <h3>Visitors</h3>
@@ -88,6 +92,14 @@ export function Privacy() {
       <p>
         When a creator turns on DM automation, Instagram sends us the comments and messages that people send to that creator’s account (Instagram username and the text), so we can send the automatic reply and show it in the creator’s activity log.
         If someone replies with an email or phone number, it is saved as a lead for that creator. We only message people who commented or messaged first, as Instagram’s rules require.
+      </p>
+
+      <h3>Google and YouTube data</h3>
+      <p>
+        {APP_NAME}’s use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" className="underline" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>, including the Limited Use requirements.
+        We use Google user data only to provide the features you asked for: showing the connected YouTube channel and uploading the videos you choose. We do not sell it, do not use it for advertising and do not allow people to read it, except to provide the service, to follow the law or for security.
+        Our YouTube features use YouTube API Services. By using them you also agree to the <a href="https://www.youtube.com/t/terms" className="underline" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a> and the <a href="https://policies.google.com/privacy" className="underline" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.
+        You can disconnect YouTube any time in your dashboard under Automations, Accounts, and you can also remove our access in your <a href="https://myaccount.google.com/permissions" className="underline" target="_blank" rel="noopener noreferrer">Google account permissions</a>. When you disconnect, we delete the tokens straight away.
       </p>
 
       <h2>Why we use it</h2>
@@ -106,8 +118,9 @@ export function Privacy() {
         <li><b>Supabase</b>: database, sign-in and file storage.</li>
         <li><b>Vercel</b>: hosting of the website.</li>
         <li><b>Razorpay</b>: payments for plans and for creators’ products, refunds and (if switched on) payout verification.</li>
-        <li><b>Meta (Instagram and WhatsApp)</b>: connecting Instagram, publishing posts, DM automation and WhatsApp alerts.</li>
-        <li><b>Google</b>: optional Google sign-in, and Safe Browsing to check links for scams.</li>
+        <li><b>Meta (Instagram, Facebook and WhatsApp)</b>: connecting Instagram, publishing posts, DM automation and WhatsApp alerts.</li>
+        <li><b>LinkedIn</b>: publishing the posts you schedule to your LinkedIn profile.</li>
+        <li><b>Google</b>: optional Google sign-in, YouTube uploads for the channel you connect, and Safe Browsing to check links for scams.</li>
         <li><b>Brevo</b>: sending our emails.</li>
       </ul>
       <p>
@@ -118,7 +131,8 @@ export function Privacy() {
       <h2>How long we keep it</h2>
       <ul>
         <li>Account and page data: while your account is open, and deleted within 30 days after you delete your account.</li>
-        <li>Instagram data: until you disconnect, when it is deleted straight away.</li>
+        <li>Instagram, LinkedIn, YouTube and Facebook connection data: until you disconnect, when the tokens are deleted straight away.</li>
+        <li>Form responses: until the form’s owner deletes them or the form, or until the owner’s account is deleted.</li>
         <li>Uploaded files for scheduled posts: deleted after publishing, or within about 12 hours when not needed.</li>
         <li>Orders, payments, invoices and payout records: for as long as Indian tax and accounting law requires, even if you delete your account.</li>
         <li>Support messages and email logs: up to 180 days, unless a dispute needs them longer.</li>
@@ -212,10 +226,18 @@ export function Terms() {
 
       <h2>Instagram and other connections</h2>
       <ul>
+        <li>Connecting LinkedIn, YouTube or Facebook is optional and subject to their own terms and policies, including the YouTube Terms of Service and the Google API Services User Data Policy. You must have the right to post what you upload.</li>
         <li>Connecting Instagram is optional and subject to Meta’s Platform Terms and Instagram’s policies. You must have the right to post what you upload.</li>
-        <li>The post scheduler publishes only what you upload, to the account you connect, at the time you choose. Daily and monthly limits depend on your plan. We are not responsible if Instagram refuses, delays or removes a post.</li>
+        <li>The post scheduler publishes only what you upload, to the accounts you connect, at the time you choose. Daily and monthly limits depend on your plan. We are not responsible if Instagram, LinkedIn, YouTube or Facebook refuses, delays or removes a post.</li>
         <li>DM automations may only message people who commented or messaged first, within Instagram’s rules. WhatsApp messaging must follow WhatsApp Business policies.</li>
         <li>Webinars run in your own Zoom account; we only show your registration link.</li>
+      </ul>
+
+      <h2>Public forms</h2>
+      <ul>
+        <li>You are responsible for the questions you ask and for what you do with the answers. Tell people why you collect their details, and follow the law, including the Digital Personal Data Protection Act.</li>
+        <li>Do not use a form to collect passwords, card numbers, government ID numbers, health details or other sensitive data, and do not use it for spam, phishing or anything illegal.</li>
+        <li>We may switch off a form that breaks these rules or is reported for abuse. A plan limits how many forms you can create and keep active.</li>
       </ul>
 
       <h2>Leads and messaging</h2>

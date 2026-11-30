@@ -40,8 +40,8 @@ export const SEO_PAGES_MORE = [
     kicker: 'Guide',
     intro: 'You can plan a week of Instagram content in one sitting and let it post itself. This guide shows the steps in Joinlyy. The scheduler is free for your first 10 days and also posts to LinkedIn and YouTube.',
     howto: { name: 'Schedule an Instagram post with Joinlyy', steps: [
-      ['Connect Instagram', 'In Joinlyy open Settings, then Instagram, then Connect Instagram, and approve the permissions with your Business or Creator account.'],
-      ['Open Schedule posts', 'Go to Audience, then Schedule posts.'],
+      ['Connect Instagram', 'In Joinlyy open Automations, then Accounts, then Connect Instagram, and approve the permissions with your Business or Creator account.'],
+      ['Open Schedule posts', 'Go to Automations, then Schedule posts.'],
       ['Add your photos or Reel', 'Choose one photo, up to 10 photos for a carousel, or one video for a Reel.'],
       ['Write the caption', 'Add your caption and hashtags.'],
       ['Pick the time', 'Choose a date and time in India time, or press Post now.'],
@@ -90,7 +90,7 @@ export const SEO_PAGES_MORE = [
     description: 'Joinlyy (pronounced join-lee, spelled with two y) is a link in bio and Instagram comment to DM automation platform made in India for creators. Learn what it does.',
     h1: 'About Joinlyy',
     kicker: 'About',
-    intro: 'Joinlyy is a link in bio platform made in India for creators. It gives you one page for your bio link, free Instagram comment to DM automation, and simple ways to sell, book and get paid by UPI. You can also schedule your Instagram posts.',
+    intro: 'Joinlyy is a link in bio platform made in India for creators. It gives you one page for your bio link, free Instagram comment to DM automation, and simple ways to sell, book and get paid by UPI. You can also schedule your posts to Instagram, LinkedIn and YouTube, and collect responses with free public forms.',
     sections: [
       { h2: 'How to say and spell Joinlyy', body: [
         'Joinlyy is pronounced "join-lee" and spelled J-O-I-N-L-Y-Y, with two y at the end. If a search engine suggests a different spelling, check that it is spelled with the two y: joinlyy.com.',
@@ -98,7 +98,7 @@ export const SEO_PAGES_MORE = [
       ] },
       { h2: 'What Joinlyy does', body: [
         { list: ['A link in bio page with 33 templates, in Hindi and English', 'Free Instagram comment to DM automation, with public replies', 'Selling tools: digital products, paid calls, webinars, memberships and tips, paid by UPI',
-        'An Instagram post scheduler for photos, carousels and Reels, free on every plan', 'A media kit PDF and a brand-deal enquiry form', 'Email alerts for new orders, leads and brand enquiries, and WhatsApp alerts on Pro', 'Analytics, lead capture and a support button on every order'] },
+        'A post scheduler for Instagram, LinkedIn and YouTube, free for your first 10 days', 'Public forms with a shareable link and CSV download', 'A media kit PDF and a brand-deal enquiry form', 'Email alerts for new orders, leads and brand enquiries, and WhatsApp alerts on Pro', 'Analytics, lead capture and a support button on every order'] },
       ] },
       { h2: 'Who it is for', body: [
         'Indian creators, coaches, teachers, small businesses and freelancers who share one link on Instagram, YouTube or WhatsApp and want that link to do more than list links.',
@@ -109,7 +109,7 @@ export const SEO_PAGES_MORE = [
     ],
     faq: [
       ['How do you pronounce Joinlyy?', 'Say it "join-lee". It is written with two y at the end: Joinlyy.'],
-      ['What is Joinlyy?', 'A link in bio platform for Indian creators, with free Instagram comment to DM automation, an Instagram post scheduler, UPI selling and instant order alerts.'],
+      ['What is Joinlyy?', 'A link in bio platform for Indian creators, with free Instagram comment to DM automation, a post scheduler for Instagram, LinkedIn and YouTube, public forms, UPI selling and instant order alerts.'],
       ['Is Joinlyy the same as Joinly?', 'No. Joinlyy, spelled with two y, is a link in bio platform for creators. It is not related to products with a similar-sounding name.'],
       ['Is Joinlyy free?', 'Yes, the Starter plan is free, including comment to DM automation. Creator is ₹199 a month and Pro is ₹399 a month.'],
     ],
