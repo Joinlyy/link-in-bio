@@ -1,8 +1,17 @@
-name: Checks
+name: Checks and deploy
+
+# Every pull request: run the tests and the build.
+# Every push to main: the same checks, then (only if they pass) the database changes and edge functions go live,
+# and a quick check of the live site runs. The website itself is deployed by Vercel.
 on:
   push:
     branches: [main]
   pull_request:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   checks:
     runs-on: ubuntu-latest
@@ -15,3 +24,34 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+
+  deploy-backend:
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Stop when the Supabase token is missing
+        run: test -n "$SUPABASE_ACCESS_TOKEN" || (echo "Add the SUPABASE_ACCESS_TOKEN secret in GitHub: Settings, Secrets and variables, Actions" && exit 1)
+      - run: supabase link --project-ref sdxvwmkzjqwmvsyscxup
+      - name: Apply new database migrations
+        run: supabase db push --linked
+      - name: Deploy edge functions
+        run: supabase functions deploy --project-ref sdxvwmkzjqwmvsyscxup
+
+  live-check:
+    needs: deploy-backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Vercel needs a minute or two to publish the new website
+      - run: sleep 120
+      - run: node scripts/live-check.mjs
