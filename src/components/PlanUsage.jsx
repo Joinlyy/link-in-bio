@@ -46,13 +46,13 @@ export default function PlanUsage({ pageId }) {
 
   // Each meter: what is used, the plan's limit, and the one-sentence reason to move up
   const meters = [
-    { key: 'dm', label: 'DMs sent this month', used: use.dms, limit: num(f.dm_monthly_limit), to: 'Instagram DMs stop going out at the limit',
+    { key: 'dm', label: 'DMs sent this month', noun: 'monthly DMs', used: use.dms, limit: num(f.dm_monthly_limit), to: 'Instagram DMs stop going out at the limit',
       why: nf.dm_monthly_limit == null ? `${nextName} has no monthly DM limit.` : `${nextName} sends up to ${fmt(nf.dm_monthly_limit)} DMs a month.` },
-    { key: 'auto', label: 'Comment → DM automations on', used: use.rules, limit: num(f.max_automations),
+    { key: 'auto', label: 'Comment → DM automations on', noun: 'comment → DM automations', used: use.rules, limit: num(f.max_automations),
       why: nf.max_automations == null ? `${nextName} has unlimited automations.` : `${nextName} allows ${fmt(nf.max_automations)} automations.` },
-    { key: 'prod', label: 'Live products', used: use.prods, limit: num(f.max_products),
+    { key: 'prod', label: 'Live products', noun: 'live products', used: use.prods, limit: num(f.max_products),
       why: nf.max_products == null ? `${nextName} has no product limit.` : `${nextName} lets you list ${fmt(nf.max_products)} products.` },
-    { key: 'post', label: 'Scheduled posts this month', used: a?.posts_this_month ?? 0, limit: num(a?.posts_per_month),
+    { key: 'post', label: 'Scheduled posts this month', noun: 'monthly scheduled posts', used: a?.posts_this_month ?? 0, limit: num(a?.posts_per_month),
       why: nf.schedule_posts_per_month == null ? `${nextName} has no monthly post limit.` : `${nextName} schedules ${fmt(nf.schedule_posts_per_month)} posts a month.` },
   ].filter((m) => m.limit != null && m.limit > 0)
 
@@ -73,7 +73,7 @@ export default function PlanUsage({ pageId }) {
 
       {hot && (
         <div className={`mt-3 rounded-2xl px-4 py-3 text-sm font-medium ${full ? 'bg-red-100 text-ink' : 'bg-lime-200 text-ink'}`}>
-          <b>{full ? `You have used all of your ${worst.label.toLowerCase()}.` : `You have used ${pct(worst)}% of your ${worst.label.toLowerCase()}.`}</b>{' '}
+          <b>{full ? `You have used all of your ${worst.noun}.` : `You have used ${pct(worst)}% of your ${worst.noun}.`}</b>{' '}
           {worst.why}{' '}
           <Link to="/dashboard/billing" className="font-semibold whitespace-nowrap underline underline-offset-2">Upgrade</Link>
         </div>
