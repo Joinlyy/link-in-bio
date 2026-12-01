@@ -157,7 +157,7 @@ export default function Billing() {
     })
   }, [])
   useEffect(() => {
-    if (!offer || couponCode || !plans.length) return
+    if (!offer || couponCode || !plans?.length) return
     setCouponText(offer.code.toUpperCase())
     checkCoupon(offer.code).then((res) => {
       if (Object.values(res).some((r) => r?.ok)) {
@@ -166,7 +166,7 @@ export default function Billing() {
       }
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [offer, plans.length])
+  }, [offer, plans?.length])
   function removeCoupon() {
     setCouponRes({})
     setCouponCode('')
