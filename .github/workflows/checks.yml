@@ -42,9 +42,18 @@ jobs:
             echo "Add the SUPABASE_ACCESS_TOKEN secret in the GitHub repository settings (Secrets and variables, Actions)"
             exit 1
           fi
-      - run: supabase link --project-ref sdxvwmkzjqwmvsyscxup
+      - name: Stop when the database connection is missing
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "Add the SUPABASE_DB_URL secret in the GitHub repository settings (Secrets and variables, Actions)"
+            exit 1
+          fi
       - name: Apply new database migrations
-        run: supabase db push --linked
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: supabase db push --db-url "$SUPABASE_DB_URL"
       - name: Deploy edge functions
         run: supabase functions deploy --project-ref sdxvwmkzjqwmvsyscxup
 
