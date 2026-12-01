@@ -66,9 +66,12 @@ Deno.serve(handle(async (req) => {
       if (used) throw new HttpError(409, 'That coupon code already exists')
     }
 
+    // Marks the new account as a partner from its first moment (see the partner_invites migration)
+    await db.from('partner_invites').upsert({ email })
     const { data: made, error: createErr } = await db.auth.admin.createUser({
       email, password, email_confirm: true, app_metadata: { partner: true }, user_metadata: { full_name: name },
     })
+    await db.from('partner_invites').delete().eq('email', email)
     if (createErr || !made.user) throw new HttpError(400, createErr?.message || 'Could not create the sign-in')
     const { data: partner, error: pErr } = await db.from('partners').insert({
       user_id: made.user.id, code, name, contact: String(body.contact ?? '').slice(0, 200) || null, note: String(body.note ?? '').slice(0, 1000) || null, ...terms,

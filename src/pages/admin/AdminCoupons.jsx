@@ -24,11 +24,12 @@ export default function AdminCoupons() {
 
   const load = useCallback(async () => {
     const [{ data, error: err }, { data: pr }] = await Promise.all([
-      supabase.from('plan_coupons').select('*, partners(name)').order('created_at', { ascending: false }),
+      supabase.from('plan_coupons').select('*').order('created_at', { ascending: false }),
       supabase.rpc('admin_partners'),
     ])
     if (err) return setError(errorMessage(err))
-    setRows(data || [])
+    const names = Object.fromEntries((pr || []).map((p) => [p.id, p.name]))
+    setRows((data || []).map((c) => ({ ...c, partners: c.partner_id ? { name: names[c.partner_id] || 'Partner' } : null })))
     setPartners((pr || []).map((p) => ({ id: p.id, name: p.name })))
   }, [])
   useEffect(() => {
