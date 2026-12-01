@@ -58,9 +58,10 @@ Deno.serve(handle(async (req) => {
       const plans = Array.isArray(c.plans) && c.plans.length ? c.plans.filter((p: string) => ['pro', 'business'].includes(p)) : ['pro', 'business']
       coupon = {
         code: ccode, label: String(c.label ?? '').slice(0, 100) || null, percent_off: pct, amount_off_inr: amt, plans,
-        period: ['any', 'month', 'year'].includes(String(c.period)) ? String(c.period) : 'any',
+        period: ['any', 'month', 'half', 'year'].includes(String(c.period)) ? String(c.period) : 'any',
         max_uses: c.max_uses ? Math.round(num(c.max_uses, 1, 100000, 'The coupon uses')) : null,
         cycles_month: c.cycles_month === null || c.cycles_month === '' ? null : Math.round(num(c.cycles_month ?? 6, 1, 60, 'The monthly payments')),
+        cycles_half: c.cycles_half === null || c.cycles_half === '' ? null : Math.round(num(c.cycles_half ?? 1, 1, 20, 'The 6 month payments')),
         cycles_year: c.cycles_year === null || c.cycles_year === '' ? null : Math.round(num(c.cycles_year ?? 1, 1, 10, 'The yearly payments')),
         expires_at: c.expires_at ? new Date(String(c.expires_at)).toISOString() : null,
       }

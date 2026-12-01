@@ -12,6 +12,7 @@ import { Button, Card } from '../../components/ui'
 import { InstagramIcon } from '../../components/icons'
 import { PageHeading } from './DashboardLayout'
 import Milestones from '../../components/Milestones'
+import PlanUsage from '../../components/PlanUsage'
 import { clearRef, storedRef } from '../../lib/referral'
 
 function istDate(offsetDays = 0) {
@@ -112,6 +113,8 @@ export default function Overview() {
           <Button to="/dashboard/settings#whatsapp-alerts" className="shrink-0">Add my number</Button>
         </div>
       )}
+
+      <PlanUsage pageId={page.id} />
 
       {sessions.length > 0 && (
         <Card className="p-5 sm:p-6">

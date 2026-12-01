@@ -18,7 +18,7 @@ const LIMITS = [
   { key: 'max_products', label: 'Live products', scope: 'per page, deactivated ones don’t count' },
 ]
 
-const PERIOD_LABEL = { test: 'Test payment', month: 'Monthly', year: 'Yearly', referral: 'Referral reward', admin: 'Granted by team' }
+const PERIOD_LABEL = { test: 'Test payment', month: 'Monthly', half: '6 months', year: 'Yearly', referral: 'Referral reward', admin: 'Granted by team' }
 
 function fmtDate(d) {
   return d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'
@@ -279,7 +279,7 @@ export default function Billing() {
                   ? <>{autoRenew ? 'Renews automatically on' : expired ? 'Ended on' : 'Ends on'} <b className="text-white">{fmtDate(autoRenew && sub.current_end ? sub.current_end : plan.expires_at)}</b></>
                   : 'No expiry'}
             </p>
-            {autoRenew && <p className="mt-1 text-xs text-white/60">{money2(sub.total_inr)} per {sub.period === 'year' ? 'year' : 'month'}, including GST</p>}
+            {autoRenew && <p className="mt-1 text-xs text-white/60">{money2(sub.total_inr)} per {sub.period === 'year' ? 'year' : sub.period === 'half' ? '6 months' : 'month'}, including GST</p>}
             {!autoRenew && plan.plan !== 'free' && plan.expires_at && !expired && <p className="mt-1 text-xs text-lime">Auto-renew is off. Subscribe again before this date to keep your plan.</p>}
             {autoRenew ? (
               <Button variant="outline" size="sm" className="mt-5 !border-white/20 !bg-white/10 !text-white" onClick={() => setConfirmCancel(true)}>
@@ -310,7 +310,7 @@ export default function Billing() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="font-display text-2xl font-bold tracking-tight">Choose a plan</h2>
           <div className="flex w-fit gap-1 rounded-full bg-cream p-1">
-            {[['month', 'Monthly'], ['year', 'Yearly · 2 months free']].map(([v, l]) => (
+            {[['month', 'Monthly'], ['half', '6 months · 1 month free'], ['year', 'Yearly · 2 months free']].map(([v, l]) => (
               <button key={v} type="button" onClick={() => setPeriod(v)} className={`h-9 rounded-full px-4 text-sm font-semibold ${period === v ? 'bg-ink text-white' : 'text-ink-600'}`}>{l}</button>
             ))}
           </div>
@@ -350,10 +350,10 @@ export default function Billing() {
                 <p className="mt-5 font-display text-4xl font-bold tracking-tight">
                   {(couponOn ? d.price : d.was) ? <span className="mr-2 text-xl font-medium text-ink-400 line-through">{formatInr(couponOn ? d.price : d.was)}</span> : null}
                   {price ? formatInr(price) : '₹0'}
-                  <span className="text-base font-medium text-ink-500"> / {period === 'year' ? 'year' : 'month'}{price ? ' + GST' : ''}</span>
+                  <span className="text-base font-medium text-ink-500"> / {period === 'year' ? 'year' : period === 'half' ? '6 months' : 'month'}{price ? ' + GST' : ''}</span>
                 </p>
-                {couponOn && <p className="mt-1 text-sm font-semibold text-teal">Coupon {couponCode.toUpperCase()}: {formatInr(cr.discount)} off {cr.cycles ? (period === 'year' ? 'your first yearly payment' : `your first ${cr.cycles} monthly payment${cr.cycles === 1 ? '' : 's'}`) : 'every payment'}{cr.cycles ? `, then ${formatInr(d.price)} + GST` : ''}</p>}
-                {d.perDay && !couponOn && <p className="mt-1 text-sm font-semibold text-teal">Just ₹{d.perDay} a day{d.yearSave ? ` · 2 months free (save ${formatInr(d.yearSave)})` : ''}</p>}
+                {couponOn && <p className="mt-1 text-sm font-semibold text-teal">Coupon {couponCode.toUpperCase()}: {formatInr(cr.discount)} off {cr.cycles ? (period === 'year' ? 'your first yearly payment' : period === 'half' ? 'your first 6 month payment' : `your first ${cr.cycles} monthly payment${cr.cycles === 1 ? '' : 's'}`) : 'every payment'}{cr.cycles ? `, then ${formatInr(d.price)} + GST` : ''}</p>}
+                {d.perDay && !couponOn && <p className="mt-1 text-sm font-semibold text-teal">Just ₹{d.perDay} a day{d.yearSave ? ` · 2 months free (save ${formatInr(d.yearSave)})` : d.halfSave ? ` · 1 month free (save ${formatInr(d.halfSave)})` : ''}</p>}
                 {price > 0 && <p className="mt-1 text-xs text-ink-600">You pay {money2(withGst(price).total)} with 18% GST ({money2(withGst(price).gst)}), renewing automatically</p>}
                 <ul className="mt-5 flex-1 space-y-2 text-sm">
                   {featureList(p.features || {}).map((f) => (
@@ -376,7 +376,7 @@ export default function Billing() {
             )
           })}
         </div>
-        {rzp?.enabled && <p className="mt-5 text-center text-sm text-ink-600">Every paid plan renews automatically ({period === 'year' ? 'every year' : 'every month'}) from the card, UPI or wallet you pay with. Cancel auto-renew any time on this page; you keep your plan until the period you paid for ends.</p>}
+        {rzp?.enabled && <p className="mt-5 text-center text-sm text-ink-600">Every paid plan renews automatically ({period === 'year' ? 'every year' : period === 'half' ? 'every 6 months' : 'every month'}) from the card, UPI or wallet you pay with. Cancel auto-renew any time on this page; you keep your plan until the period you paid for ends.</p>}
       </Card>
 
       {pays?.length > 0 && (

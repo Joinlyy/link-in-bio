@@ -100,14 +100,18 @@ export const COMPARE = [
 export function planDeal(p, period) {
   const f = p.features || {}
   const year = period === 'year'
-  const price = year ? p.price_yearly_inr : p.price_monthly_inr
-  const was = f.compare_monthly_inr ? f.compare_monthly_inr * (year ? 12 : 1) : null
+  const half = period === 'half'
+  const months = year ? 12 : half ? 6 : 1
+  const price = year ? p.price_yearly_inr : half ? p.price_halfyear_inr : p.price_monthly_inr
+  const was = f.compare_monthly_inr ? f.compare_monthly_inr * months : null
   const save = was && price && was > price ? was - price : 0
-  const perDay = price ? Math.max(1, Math.round(price / (year ? 365 : 30))) : null
+  const perDay = price ? Math.max(1, Math.round(price / (year ? 365 : half ? 183 : 30))) : null
   return {
     price, was: save ? was : null, save, savePct: save ? Math.round((save / was) * 100) : 0, perDay,
     badge: f.badge || null, tagline: f.tagline || p.description,
     // Two months free on the yearly price against paying monthly
     yearSave: year && p.price_monthly_inr ? p.price_monthly_inr * 12 - p.price_yearly_inr : 0,
+    // One month free on the 6 month price (pay for 5, get 6)
+    halfSave: half && p.price_monthly_inr ? p.price_monthly_inr * 6 - p.price_halfyear_inr : 0,
   }
 }

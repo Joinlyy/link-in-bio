@@ -256,7 +256,7 @@ function HowItWorks() {
 function usePlans() {
   const [plans, setPlans] = useState(null)
   useEffect(() => {
-    fetch(`${SUPABASE_URL}/rest/v1/plans?select=id,name,description,price_monthly_inr,price_yearly_inr,features&is_active=eq.true&order=position`, { headers: { apikey: SUPABASE_KEY } })
+    fetch(`${SUPABASE_URL}/rest/v1/plans?select=id,name,description,price_monthly_inr,price_halfyear_inr,price_yearly_inr,features&is_active=eq.true&order=position`, { headers: { apikey: SUPABASE_KEY } })
       .then((r) => (r.ok ? r.json() : []))
       .then(setPlans)
       .catch(() => setPlans([]))
@@ -309,7 +309,7 @@ function CompareModal({ plans, period, onClose }) {
                   <th key={p.id} scope="col" className="px-1 py-3 text-center">
                     <span className="block font-display text-sm font-bold sm:text-base">{p.name}</span>
                     <span className="block text-[11px] font-medium text-ink-500 sm:text-xs">
-                      {p.price_monthly_inr ? `${inr(period === 'year' ? p.price_yearly_inr : p.price_monthly_inr)}/${period === 'year' ? 'yr' : 'mo'}` : 'Free'}
+                      {p.price_monthly_inr ? `${inr(period === 'year' ? p.price_yearly_inr : period === 'half' ? p.price_halfyear_inr : p.price_monthly_inr)}/${period === 'year' ? 'yr' : period === 'half' ? '6mo' : 'mo'}` : 'Free'}
                     </span>
                   </th>
                 ))}
@@ -355,7 +355,7 @@ function Pricing() {
           <span className="display-italic">Upgrade when you earn.</span>
         </h2>
         <div className="flex w-fit gap-1 rounded-full bg-cream-200 p-1" role="group" aria-label="Billing period">
-          {[['month', 'Monthly'], ['year', 'Yearly · 2 months free']].map(([v, l]) => (
+          {[['month', 'Monthly'], ['half', '6 months · 1 month free'], ['year', 'Yearly · 2 months free']].map(([v, l]) => (
             <button key={v} type="button" aria-pressed={period === v} onClick={() => setPeriod(v)} className={`h-10 rounded-full px-4 text-sm font-semibold ${period === v ? 'bg-ink text-white' : 'text-ink-600'}`}>{l}</button>
           ))}
         </div>
@@ -383,10 +383,10 @@ function Pricing() {
                   <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     {d.was && <span className={`text-2xl font-medium line-through decoration-2 ${dark ? 'text-white/40' : 'text-ink-400'}`}>{inr(d.was)}</span>}
                     <span className="font-display text-5xl font-bold">{inr(d.price)}</span>
-                    <span className={`text-lg font-medium ${dark ? 'text-white/50' : 'text-ink-500'}`}>{p.price_monthly_inr ? (period === 'year' ? '/ year' : '/ month') : '/ forever'}</span>
+                    <span className={`text-lg font-medium ${dark ? 'text-white/50' : 'text-ink-500'}`}>{p.price_monthly_inr ? (period === 'year' ? '/ year' : period === 'half' ? '/ 6 months' : '/ month') : '/ forever'}</span>
                   </div>
                   <p className={`mt-1 min-h-5 text-sm font-medium ${dark ? 'text-lime' : 'text-teal'}`}>
-                    {d.perDay ? `Just ₹${d.perDay} a day${d.yearSave ? ` · 2 months free, you save ${inr(d.yearSave)}` : ''}` : 'No card needed'}
+                    {d.perDay ? `Just ₹${d.perDay} a day${d.yearSave ? ` · 2 months free, you save ${inr(d.yearSave)}` : d.halfSave ? ` · 1 month free, you save ${inr(d.halfSave)}` : ''}` : 'No card needed'}
                   </p>
                   <p className={`mt-1 text-sm ${dark ? 'text-white/70' : 'text-ink-600'}`}>{d.tagline}</p>
                   <ul className="mt-6 space-y-3 text-[15px]">

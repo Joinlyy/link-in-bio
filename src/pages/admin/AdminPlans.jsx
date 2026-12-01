@@ -34,7 +34,7 @@ const BOOL_FIELDS = [
 ]
 
 const BLANK = {
-  id: '', name: '', description: '', price_monthly_inr: 0, price_yearly_inr: 0, is_active: true, position: 0,
+  id: '', name: '', description: '', price_monthly_inr: 0, price_halfyear_inr: 0, price_yearly_inr: 0, is_active: true, position: 0,
   features: { max_pages: 1, max_site_pages: 3, max_team: 0, max_products: 10, remove_branding: false, custom_domain: false },
 }
 
@@ -52,7 +52,7 @@ function PlanEditor({ plan, isNew, onClose, onSaved }) {
     setBusy(true)
     const row = {
       name: form.name.trim(), description: form.description.trim(),
-      price_monthly_inr: int(form.price_monthly_inr), price_yearly_inr: int(form.price_yearly_inr),
+      price_monthly_inr: int(form.price_monthly_inr), price_halfyear_inr: int(form.price_halfyear_inr), price_yearly_inr: int(form.price_yearly_inr),
       is_active: form.id === 'free' ? true : form.is_active, position: int(form.position), features: form.features,
     }
     const { error } = isNew
@@ -72,6 +72,7 @@ function PlanEditor({ plan, isNew, onClose, onSaved }) {
           <Input label="Name" value={form.name} onChange={(e) => set({ name: e.target.value })} required maxLength={40} />
           <Input className="sm:col-span-2" label="Description" value={form.description} onChange={(e) => set({ description: e.target.value })} maxLength={120} />
           <Input label="Monthly price (₹)" type="number" min={0} value={form.price_monthly_inr} onChange={(e) => set({ price_monthly_inr: e.target.value })} />
+          <Input label="6 month price (₹)" type="number" min={0} value={form.price_halfyear_inr} onChange={(e) => set({ price_halfyear_inr: e.target.value })} />
           <Input label="Yearly price (₹)" type="number" min={0} value={form.price_yearly_inr} onChange={(e) => set({ price_yearly_inr: e.target.value })} />
           <Input label="Crossed-out monthly price (₹)" type="number" min={0} placeholder="none" hint="Shown struck through, e.g. 299 next to 199" value={form.features?.compare_monthly_inr ?? ''} onChange={(e) => setFeature('compare_monthly_inr', e.target.value === '' ? null : int(e.target.value))} />
           <Input label="Badge" placeholder="Best seller" hint="“Best seller” highlights the card" value={form.features?.badge ?? ''} maxLength={24} onChange={(e) => setFeature('badge', e.target.value || null)} />
@@ -154,7 +155,7 @@ export default function AdminPlans() {
                 {p.is_active ? <Badge tone="green">Active</Badge> : <Badge tone="red">Inactive</Badge>}
               </div>
               <p className="mt-1 text-sm text-ink-500">{p.description || '—'}</p>
-              <p className="mt-4 font-display text-3xl font-bold">{formatInr(p.price_monthly_inr)}<span className="text-sm font-medium text-ink-500"> / mo · {formatInr(p.price_yearly_inr)} / yr</span></p>
+              <p className="mt-4 font-display text-3xl font-bold">{formatInr(p.price_monthly_inr)}<span className="text-sm font-medium text-ink-500"> / mo · {formatInr(p.price_halfyear_inr)} / 6 mo · {formatInr(p.price_yearly_inr)} / yr</span></p>
               <dl className="mt-4 grid flex-1 grid-cols-2 gap-x-4 gap-y-2 text-sm">
                 {LIMIT_FIELDS.map(([k, label]) => (
                   <div key={k} className="flex justify-between gap-2"><dt className="text-ink-500">{label}</dt><dd className="font-semibold">{p.features?.[k] ?? '∞'}</dd></div>

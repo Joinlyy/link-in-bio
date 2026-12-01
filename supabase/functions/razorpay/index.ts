@@ -79,13 +79,13 @@ async function raiseIssue(db: SupabaseClient, kind: string, severity: string, ro
 }
 
 // ---------- Razorpay plans for our prices ----------
-async function ensureRazorpayPlan(db: SupabaseClient, planId: string, planName: string, period: 'month' | 'year', paise: number) {
+async function ensureRazorpayPlan(db: SupabaseClient, planId: string, planName: string, period: 'month' | 'half' | 'year', paise: number) {
   const { data: have } = await db.from('razorpay_plans').select('rzp_plan_id').eq('plan', planId).eq('period', period).eq('mode', MODE).eq('amount_paise', paise).maybeSingle()
   if (have) return have.rzp_plan_id as string
   const made = await rzp('/plans', 'POST', {
     period: period === 'year' ? 'yearly' : 'monthly',
-    interval: 1,
-    item: { name: `Joinlyy ${planName} (${period === 'year' ? 'yearly' : 'monthly'})`, amount: paise, currency: 'INR', description: `${planName} plan, price including 18% GST` },
+    interval: period === 'half' ? 6 : 1,
+    item: { name: `Joinlyy ${planName} (${period === 'year' ? 'yearly' : period === 'half' ? '6 months' : 'monthly'})`, amount: paise, currency: 'INR', description: `${planName} plan, price including 18% GST` },
     notes: { plan: planId, period, mode: MODE },
   })
   const { error } = await db.from('razorpay_plans').insert({ plan: planId, period, mode: MODE, amount_paise: paise, rzp_plan_id: made.id })
@@ -99,9 +99,9 @@ function quote(base: number) {
   return { base: round2(base), gst, total, paise: Math.round(total * 100) }
 }
 
-async function planPrice(db: SupabaseClient, planId: string, period: 'month' | 'year') {
-  const { data: p } = await db.from('plans').select('id, name, price_monthly_inr, price_yearly_inr, is_active').eq('id', planId).maybeSingle()
-  const base = Number(period === 'year' ? p?.price_yearly_inr : p?.price_monthly_inr)
+async function planPrice(db: SupabaseClient, planId: string, period: 'month' | 'half' | 'year') {
+  const { data: p } = await db.from('plans').select('id, name, price_monthly_inr, price_halfyear_inr, price_yearly_inr, is_active').eq('id', planId).maybeSingle()
+  const base = Number(period === 'year' ? p?.price_yearly_inr : period === 'half' ? p?.price_halfyear_inr : p?.price_monthly_inr)
   if (!p || !p.is_active || planId === 'free' || !(base > 0)) throw new HttpError(400, 'That plan can not be bought')
   return { name: p.name as string, ...quote(base) }
 }
@@ -113,7 +113,7 @@ async function applyCharge(db: SupabaseClient, row: Json, pay: Json, periodEndEp
     await raiseIssue(db, 'wrong_currency', 'high', row, pay.id, { currency: pay.currency })
     return { applied: false, reason: 'wrong_currency' }
   }
-  const periodEnd = iso(periodEndEpoch) ?? new Date(Date.now() + (row.period === 'year' ? 365 : 31) * 86400_000).toISOString()
+  const periodEnd = iso(periodEndEpoch) ?? new Date(Date.now() + (row.period === 'year' ? 365 : row.period === 'half' ? 183 : 31) * 86400_000).toISOString()
   const { data, error } = await db.rpc('billing_apply_charge', {
     p_subscription: row.id, p_payment_id: pay.id, p_invoice_id: pay.invoice_id ?? null, p_amount_paise: pay.amount,
     p_period_end: periodEnd, p_method: pay.method ?? null, p_paid_at: iso(pay.created_at) ?? new Date().toISOString(),
@@ -276,7 +276,7 @@ async function webhook(req: Request, db: SupabaseClient) {
 async function createSubscription(req: Request, db: SupabaseClient, body: Json) {
   const user = await requireUser(req, db)
   const planId = String(body.plan ?? '')
-  const period = body.period === 'year' ? 'year' : body.period === 'month' ? 'month' : null
+  const period = body.period === 'year' ? 'year' : body.period === 'half' ? 'half' : body.period === 'month' ? 'month' : null
   if (!period || !['pro', 'business'].includes(planId)) throw new HttpError(400, 'Choose a plan and a period')
   let price = await planPrice(db, planId, period)
 
@@ -300,7 +300,7 @@ async function createSubscription(req: Request, db: SupabaseClient, body: Json) 
   try {
     const rzpPlan = await ensureRazorpayPlan(db, planId, price.name, period, price.paise)
     const made = await rzp('/subscriptions', 'POST', {
-      plan_id: rzpPlan, total_count: period === 'year' ? 10 : 120, quantity: 1, customer_notify: 1,
+      plan_id: rzpPlan, total_count: period === 'year' ? 10 : period === 'half' ? 20 : 120, quantity: 1, customer_notify: 1,
       notes: { user_id: user.id, plan: planId, period, mode: MODE, ...(coupon ? { coupon: coupon.code } : {}) },
     })
     const { error } = await db.from('billing_subscriptions').insert({
@@ -309,7 +309,7 @@ async function createSubscription(req: Request, db: SupabaseClient, body: Json) 
       ...(coupon ? { coupon_id: coupon.coupon_id, coupon_code: coupon.code, list_base_inr: list.base, coupon_cycles_left: coupon.cycles ?? null } : {}),
     })
     if (error) throw error
-    return json({ subscription_id: made.id, key_id: KEY_ID, mode: MODE, name: 'Joinlyy', description: `${price.name} plan, ${period === 'year' ? 'yearly' : 'monthly'} (incl. 18% GST)`, email: user.email, ...price, coupon: coupon ? { code: coupon.code, discount: coupon.discount, cycles: coupon.cycles ?? null } : null })
+    return json({ subscription_id: made.id, key_id: KEY_ID, mode: MODE, name: 'Joinlyy', description: `${price.name} plan, ${period === 'year' ? 'yearly' : period === 'half' ? '6 months' : 'monthly'} (incl. 18% GST)`, email: user.email, ...price, coupon: coupon ? { code: coupon.code, discount: coupon.discount, cycles: coupon.cycles ?? null } : null })
   } catch (e) {
     if (coupon) await db.rpc('plan_coupon_release', { p_id: coupon.coupon_id })
     throw e
@@ -365,7 +365,7 @@ async function switchPrices(db: SupabaseClient) {
   for (const sub of due ?? []) {
     try {
       const { data: p } = await db.from('plans').select('name').eq('id', sub.plan).maybeSingle()
-      const plan = await ensureRazorpayPlan(db, sub.plan, p?.name || sub.plan, sub.period as 'month' | 'year', Math.round(Number(sub.next_total_inr) * 100))
+      const plan = await ensureRazorpayPlan(db, sub.plan, p?.name || sub.plan, sub.period as 'month' | 'half' | 'year', Math.round(Number(sub.next_total_inr) * 100))
       await rzp(`/subscriptions/${sub.rzp_subscription_id}`, 'PATCH', { plan_id: plan, schedule_change_at: 'cycle_end' })
       await db.from('billing_subscriptions').update({ rzp_plan_id: plan, rzp_switched_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', sub.id)
       done++
@@ -715,7 +715,7 @@ Deno.serve(handle(async (req) => {
     case 'sync_plans': {
       await requireAdmin(req, db)
       const out: string[] = []
-      for (const [id, period] of [['pro', 'month'], ['pro', 'year'], ['business', 'month'], ['business', 'year']] as const) {
+      for (const [id, period] of [['pro', 'month'], ['pro', 'half'], ['pro', 'year'], ['business', 'month'], ['business', 'half'], ['business', 'year']] as const) {
         const price = await planPrice(db, id, period)
         out.push(`${price.name} ${period}: ${await ensureRazorpayPlan(db, id, price.name, period, price.paise)}`)
       }
