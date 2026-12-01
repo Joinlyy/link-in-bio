@@ -306,10 +306,10 @@ async function createSubscription(req: Request, db: SupabaseClient, body: Json) 
     const { error } = await db.from('billing_subscriptions').insert({
       user_id: user.id, plan: planId, period, mode: MODE, rzp_subscription_id: made.id, rzp_plan_id: rzpPlan, status: 'created',
       base_inr: price.base, gst_inr: price.gst, total_inr: price.total,
-      ...(coupon ? { coupon_id: coupon.coupon_id, coupon_code: coupon.code, list_base_inr: list.base } : {}),
+      ...(coupon ? { coupon_id: coupon.coupon_id, coupon_code: coupon.code, list_base_inr: list.base, coupon_cycles_left: coupon.cycles ?? null } : {}),
     })
     if (error) throw error
-    return json({ subscription_id: made.id, key_id: KEY_ID, mode: MODE, name: 'Joinlyy', description: `${price.name} plan, ${period === 'year' ? 'yearly' : 'monthly'} (incl. 18% GST)`, email: user.email, ...price, coupon: coupon ? { code: coupon.code, discount: coupon.discount } : null })
+    return json({ subscription_id: made.id, key_id: KEY_ID, mode: MODE, name: 'Joinlyy', description: `${price.name} plan, ${period === 'year' ? 'yearly' : 'monthly'} (incl. 18% GST)`, email: user.email, ...price, coupon: coupon ? { code: coupon.code, discount: coupon.discount, cycles: coupon.cycles ?? null } : null })
   } catch (e) {
     if (coupon) await db.rpc('plan_coupon_release', { p_id: coupon.coupon_id })
     throw e
@@ -325,6 +325,7 @@ async function verify(req: Request, db: SupabaseClient, body: Json) {
   // The signature only proves Checkout finished for this subscription. The plan is switched on from Razorpay's own records.
   if (!sameText(sig, await hmacHex(KEY_SECRET, `${payId}|${subId}`))) throw new HttpError(400, 'Payment signature did not match')
   const r = await syncSubscription(db, subId)
+  await switchPrices(db).catch(() => 0)
   const { data: bs } = await db.from('billing_subscriptions').select('status, current_end').eq('id', row.id).single()
   return json({ status: bs?.status ?? r.status, activated: r.applied > 0 || bs?.status === 'active', ends: bs?.current_end ?? null })
 }
@@ -350,6 +351,32 @@ async function cancel(req: Request, db: SupabaseClient) {
   return json({ ok: true, at_period_end: atEnd })
 }
 
+/**
+ * A coupon discounts a number of payments. A Razorpay subscription charges the same amount every cycle, so once the last discounted
+ * payment is in, the subscription is moved to the full-price plan from the next cycle on. If Razorpay refuses (for example the bank
+ * mandate needs the buyer's approval for a higher amount), an issue is raised for the admin and the next run tries again; until then the
+ * buyer keeps paying the discounted amount.
+ */
+async function switchPrices(db: SupabaseClient) {
+  const { data: due } = await db.from('billing_subscriptions').select('id, user_id, plan, period, rzp_subscription_id, next_total_inr')
+    .not('switch_requested_at', 'is', null).is('rzp_switched_at', null).not('rzp_subscription_id', 'is', null).not('next_total_inr', 'is', null)
+    .in('status', ['active', 'authenticated', 'pending']).limit(20)
+  let done = 0
+  for (const sub of due ?? []) {
+    try {
+      const { data: p } = await db.from('plans').select('name').eq('id', sub.plan).maybeSingle()
+      const plan = await ensureRazorpayPlan(db, sub.plan, p?.name || sub.plan, sub.period as 'month' | 'year', Math.round(Number(sub.next_total_inr) * 100))
+      await rzp(`/subscriptions/${sub.rzp_subscription_id}`, 'PATCH', { plan_id: plan, schedule_change_at: 'cycle_end' })
+      await db.from('billing_subscriptions').update({ rzp_plan_id: plan, rzp_switched_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', sub.id)
+      done++
+    } catch (e) {
+      console.error('price switch failed', sub.id, e)
+      await raiseIssue(db, 'coupon_price_switch_failed', 'high', { id: sub.id, user_id: sub.user_id }, null, { error: String((e as Error)?.message ?? e).slice(0, 300) })
+    }
+  }
+  return done
+}
+
 /** Safety net: runs every 10 minutes */
 async function reconcile(db: SupabaseClient) {
   const now = Date.now()
@@ -369,6 +396,7 @@ async function reconcile(db: SupabaseClient) {
       console.error('reconcile failed', r.rzp_subscription_id, e)
     }
   }
+  const switched = await switchPrices(db).catch((e) => { console.error('switchPrices', e); return 0 })
   // Events that arrived but were never finished, or failed: try again (up to 5 times)
   const { data: events } = await db.from('razorpay_events').select('id, attempts, status, received_at')
     .or(`and(status.eq.received,received_at.lt.${new Date(now - 10 * 60_000).toISOString()}),and(status.eq.failed,attempts.lt.5)`).order('received_at').limit(25)
@@ -382,7 +410,7 @@ async function reconcile(db: SupabaseClient) {
     }
   }
   const route = await reconcileRoute(db).catch((e) => ({ error: String(e) }))
-  return { synced, failed, replayed, route }
+  return { synced, failed, replayed, route, switched }
 }
 
 // ---------- Razorpay Route: creator payout accounts (KYC) and split payments ----------

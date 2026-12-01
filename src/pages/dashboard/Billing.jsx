@@ -89,6 +89,7 @@ export default function Billing() {
   const [couponRes, setCouponRes] = useState({})
   const [couponMsg, setCouponMsg] = useState('')
   const [couponBusy, setCouponBusy] = useState(false)
+  const [offer, setOffer] = useState(null) // the coupon of the partner who told this creator about Joinlyy
   const [busy, setBusy] = useState(null)
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [rzp, setRzp] = useState(null) // { enabled, mode }
@@ -149,6 +150,23 @@ export default function Billing() {
     setCouponCode(couponText.trim())
     setCouponMsg('')
   }
+  // A creator who chose a partner creator when they signed up sees that creator's coupon applied from the start
+  useEffect(() => {
+    supabase.rpc('my_partner_offer').then(({ data }) => {
+      if (data?.code) setOffer(data)
+    })
+  }, [])
+  useEffect(() => {
+    if (!offer || couponCode || !plans.length) return
+    setCouponText(offer.code.toUpperCase())
+    checkCoupon(offer.code).then((res) => {
+      if (Object.values(res).some((r) => r?.ok)) {
+        setCouponRes(res)
+        setCouponCode(offer.code)
+      }
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offer, plans.length])
   function removeCoupon() {
     setCouponRes({})
     setCouponCode('')
@@ -301,7 +319,7 @@ export default function Billing() {
           <div className="mt-5 rounded-2xl bg-cream p-4">
             {couponCode ? (
               <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                <Badge tone="green">Coupon {couponCode.toUpperCase()} applied</Badge>
+                <Badge tone="green">Coupon {couponCode.toUpperCase()} applied{offer && offer.code === couponCode ? ` · from ${offer.partner}` : ''}</Badge>
                 <button type="button" onClick={removeCoupon} className="text-xs font-semibold underline underline-offset-2">Remove</button>
               </p>
             ) : (
@@ -334,7 +352,7 @@ export default function Billing() {
                   {price ? formatInr(price) : '₹0'}
                   <span className="text-base font-medium text-ink-500"> / {period === 'year' ? 'year' : 'month'}{price ? ' + GST' : ''}</span>
                 </p>
-                {couponOn && <p className="mt-1 text-sm font-semibold text-teal">Coupon {couponCode.toUpperCase()}: {formatInr(cr.discount)} off, for as long as you stay subscribed</p>}
+                {couponOn && <p className="mt-1 text-sm font-semibold text-teal">Coupon {couponCode.toUpperCase()}: {formatInr(cr.discount)} off {cr.cycles ? (period === 'year' ? 'your first yearly payment' : `your first ${cr.cycles} monthly payment${cr.cycles === 1 ? '' : 's'}`) : 'every payment'}{cr.cycles ? `, then ${formatInr(d.price)} + GST` : ''}</p>}
                 {d.perDay && !couponOn && <p className="mt-1 text-sm font-semibold text-teal">Just ₹{d.perDay} a day{d.yearSave ? ` · 2 months free (save ${formatInr(d.yearSave)})` : ''}</p>}
                 {price > 0 && <p className="mt-1 text-xs text-ink-600">You pay {money2(withGst(price).total)} with 18% GST ({money2(withGst(price).gst)}), renewing automatically</p>}
                 <ul className="mt-5 flex-1 space-y-2 text-sm">

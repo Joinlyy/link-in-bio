@@ -25,7 +25,7 @@ const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 14)
 
 const blank = () => ({
   name: '', email: '', password: makePassword(), code: '', contact: '', note: '', preset: 'standard', bounty_inr: 30, share_pct: 30, share_months: 12,
-  withCoupon: true, couponCode: '', couponKind: 'percent', couponValue: 20, couponPlans: 'both', couponPeriod: 'any', couponMax: '', couponExpires: '',
+  withCoupon: true, couponCode: '', couponKind: 'percent', couponValue: 20, couponPlans: 'both', couponPeriod: 'any', couponMax: '', couponExpires: '', cyclesMonth: '6', cyclesYear: '1',
 })
 
 export default function AdminPartners() {
@@ -168,6 +168,7 @@ function NewPartner({ open, onClose, onDone }) {
           ...(f.couponKind === 'percent' ? { percent_off: Number(f.couponValue) } : { amount_off_inr: Number(f.couponValue) }),
           plans: f.couponPlans === 'both' ? ['pro', 'business'] : [f.couponPlans], period: f.couponPeriod,
           max_uses: f.couponMax ? Number(f.couponMax) : null, expires_at: f.couponExpires ? `${f.couponExpires}T23:59:59+05:30` : null,
+          cycles_month: f.cyclesMonth === '' ? null : Number(f.cyclesMonth), cycles_year: f.cyclesYear === '' ? null : Number(f.cyclesYear),
         } : null,
       })
       toast('Partner created. Send them the email and password.')
@@ -227,8 +228,10 @@ function NewPartner({ open, onClose, onDone }) {
                 <Select label="Billing period" value={f.couponPeriod} onChange={(e) => set({ couponPeriod: e.target.value })} options={[{ value: 'any', label: 'Monthly or yearly' }, { value: 'month', label: 'Monthly only' }, { value: 'year', label: 'Yearly only' }]} />
                 <Input noCount label="Max uses (empty = none)" type="number" min={1} value={f.couponMax} onChange={(e) => set({ couponMax: e.target.value })} />
                 <Input noCount label="Valid until (optional)" type="date" value={f.couponExpires} onChange={(e) => set({ couponExpires: e.target.value })} />
+                <Input noCount label="Monthly plan: discounted payments" type="number" min={1} max={60} placeholder="empty = every payment" value={f.cyclesMonth} onChange={(e) => set({ cyclesMonth: e.target.value })} />
+                <Input noCount label="Yearly plan: discounted payments" type="number" min={1} max={10} placeholder="empty = every payment" value={f.cyclesYear} onChange={(e) => set({ cyclesYear: e.target.value })} />
               </div>
-              <p className="mt-3 text-xs text-ink-500">The amount comes off the plan price before GST (percent off can be 90 at most) and lasts as long as the person stays subscribed. Leave the code empty to skip the coupon.</p>
+              <p className="mt-3 text-xs text-ink-500">The amount comes off the plan price before GST (percent off can be 90 at most). With the numbers above, a person who buys a monthly plan gets the discount on their first {f.cyclesMonth || 'every'} monthly payment{f.cyclesMonth === '1' ? '' : 's'}, and one who buys a yearly plan on their first {f.cyclesYear || 'every'} yearly payment{f.cyclesYear === '1' ? '' : 's'}. After that the plan continues at the full price. The coupon only works while the partner is active. Leave the code empty to skip the coupon.</p>
             </>
           )}
         </div>

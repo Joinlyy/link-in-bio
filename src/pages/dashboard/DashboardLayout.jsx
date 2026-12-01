@@ -13,6 +13,7 @@ import PlanEndBanner from '../../components/PlanEndBanner'
 import { useAuth } from '../../context/AuthContext'
 import { PageProvider, usePage } from '../../context/PageContext'
 import { Brand } from '../../components/SiteChrome'
+import HowDidYouHear from '../../components/HowDidYouHear'
 import { Button, FieldHelpContext, FullScreenLoader, Toggle, useToast, askConfirm } from '../../components/ui'
 import { helpFor } from '../../lib/help'
 import { INSTAGRAM_ENABLED, pageDisplayUrl, pageUrl } from '../../lib/config'
@@ -276,6 +277,7 @@ function Shell() {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[1440px] gap-4 p-3 sm:p-4">
+      <HowDidYouHear />
       {/* Sidebar (desktop) */}
       <aside className="card sticky top-4 hidden h-[calc(100dvh-2rem)] w-[260px] shrink-0 flex-col p-4 lg:flex">
         <div className="px-2 pt-1 pb-3">

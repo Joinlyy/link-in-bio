@@ -105,7 +105,7 @@ export default function PartnerHome() {
                   <div key={c.code} className="flex flex-wrap items-center gap-3 rounded-2xl bg-cream px-4 py-3 text-sm">
                     <b className="font-mono text-base">{c.code.toUpperCase()}</b>
                     <span>{c.percent_off ? `${Number(c.percent_off)}% off` : `${inr(c.amount_off_inr)} off`} {c.plans.length === 1 ? (c.plans[0] === 'pro' ? 'Creator plan' : 'Pro plan') : 'Creator and Pro plans'}</span>
-                    <span className="text-ink-500">used {c.used_count}{c.max_uses ? ` of ${c.max_uses}` : ''}{c.expires_at ? ` · until ${day(c.expires_at)}` : ''}</span>
+                    <span className="text-ink-500">first {c.cycles_month ?? 'every'} monthly or {c.cycles_year ?? 'every'} yearly payment · used {c.used_count}{c.max_uses ? ` of ${c.max_uses}` : ''}{c.expires_at ? ` · until ${day(c.expires_at)}` : ''}</span>
                     <Badge tone={c.status === 'active' ? 'green' : 'neutral'}>{c.status}</Badge>
                     <button type="button" onClick={() => copy(c.code.toUpperCase())} className="ml-auto inline-flex items-center gap-1 text-xs font-semibold underline underline-offset-2"><Copy className="size-3.5" /> Copy</button>
                   </div>

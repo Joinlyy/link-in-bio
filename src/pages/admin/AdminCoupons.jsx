@@ -9,7 +9,7 @@ const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractio
 const day = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'No end date')
 const STATUS = { active: ['green', 'Active'], paused: ['lilac', 'Paused'], stopped: ['red', 'Stopped'] }
 const PLAN_LABEL = { pro: 'Creator', business: 'Pro' }
-const blank = () => ({ code: '', label: '', kind: 'percent', value: 20, plans: 'both', period: 'any', max: '', expires: '', partner: '', note: '' })
+const blank = () => ({ code: '', label: '', kind: 'percent', value: 20, plans: 'both', period: 'any', max: '', expires: '', partner: '', note: '', cyclesMonth: '6', cyclesYear: '1' })
 
 /** Coupons for buying a Creator or Pro plan. Shown to a creator on the Billing page before the payment window. */
 export default function AdminCoupons() {
@@ -51,6 +51,7 @@ export default function AdminCoupons() {
       plans: f.plans === 'both' ? ['pro', 'business'] : [f.plans], period: f.period,
       max_uses: f.max ? Number(f.max) : null, expires_at: f.expires ? new Date(`${f.expires}T23:59:59+05:30`).toISOString() : null,
       partner_id: f.partner || null, note: f.note.trim() || null,
+      cycles_month: f.cyclesMonth === '' ? null : Number(f.cyclesMonth), cycles_year: f.cyclesYear === '' ? null : Number(f.cyclesYear),
     })
     setBusy(false)
     if (err) return setFormError(/plan_coupons_code_key/.test(err.message) ? 'That code already exists' : /plan_coupons_code_check/.test(err.message) ? 'The code needs 3 to 24 lowercase letters or digits' : errorMessage(err))
@@ -82,7 +83,7 @@ export default function AdminCoupons() {
           <DataTable bare rows={rows} minWidth={980} columns={[
             { key: 'c', label: 'Code', value: (r) => r.code, render: (r) => <span className="font-semibold">{r.code.toUpperCase()}{r.label && <span className="block text-xs font-normal text-ink-500">{r.label}</span>}</span> },
             { key: 'd', label: 'Discount', value: (r) => Number(r.percent_off || r.amount_off_inr), render: (r) => (r.percent_off ? `${Number(r.percent_off)}% off` : `${inr(r.amount_off_inr)} off`) },
-            { key: 'p', label: 'For', value: (r) => r.plans.join(), className: 'text-ink-600', render: (r) => `${r.plans.map((p) => PLAN_LABEL[p]).join(' and ')} · ${r.period === 'any' ? 'monthly or yearly' : r.period === 'year' ? 'yearly' : 'monthly'}` },
+            { key: 'p', label: 'For', value: (r) => r.plans.join(), className: 'text-ink-600', render: (r) => <span>{r.plans.map((p) => PLAN_LABEL[p]).join(' and ')} · {r.period === 'any' ? 'monthly or yearly' : r.period === 'year' ? 'yearly' : 'monthly'}<span className="block text-xs text-ink-500">first {r.cycles_month ?? 'every'} monthly / {r.cycles_year ?? 'every'} yearly payment{r.cycles_year === 1 ? '' : 's'}</span></span> },
             { key: 'pa', label: 'Partner', value: (r) => r.partners?.name || '', render: (r) => r.partners?.name || '—' },
             { key: 'u', label: 'Used', align: 'right', value: (r) => r.used_count, render: (r) => `${r.used_count}${r.max_uses ? ` of ${r.max_uses}` : ''}` },
             { key: 'e', label: 'Valid until', value: (r) => r.expires_at || '', className: 'whitespace-nowrap text-ink-600', render: (r) => day(r.expires_at) },
@@ -109,8 +110,10 @@ export default function AdminCoupons() {
             <Input label="Valid until (optional)" type="date" value={f.expires} onChange={(e) => set({ expires: e.target.value })} />
             <Select label="Partner (optional)" value={f.partner} onChange={(e) => set({ partner: e.target.value })} options={[{ value: '', label: 'No partner' }, ...partners.map((p) => ({ value: p.id, label: p.name }))]} />
             <Input label="Label (optional)" value={f.label} onChange={(e) => set({ label: e.target.value })} />
+            <Input label="Monthly plan: discounted payments" type="number" min={1} max={60} placeholder="empty = every payment" value={f.cyclesMonth} onChange={(e) => set({ cyclesMonth: e.target.value })} />
+            <Input label="Yearly plan: discounted payments" type="number" min={1} max={10} placeholder="empty = every payment" value={f.cyclesYear} onChange={(e) => set({ cyclesYear: e.target.value })} />
           </div>
-          <p className="text-xs text-ink-500">The discount lasts as long as the person stays subscribed. If you tie the coupon to a partner, people who use it count as that partner’s creators.</p>
+          <p className="text-xs text-ink-500">The discount applies to the first {f.cyclesMonth || 'every'} monthly payment{f.cyclesMonth === '1' ? '' : 's'}, or the first {f.cyclesYear || 'every'} yearly payment{f.cyclesYear === '1' ? '' : 's'}. After that the plan continues at the full price. If you tie the coupon to a partner, people who use it count as that partner’s creators, and it stops working when the partner is paused or stopped.</p>
           {formError && <Alert>{formError}</Alert>}
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>

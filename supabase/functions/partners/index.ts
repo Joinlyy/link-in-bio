@@ -60,6 +60,8 @@ Deno.serve(handle(async (req) => {
         code: ccode, label: String(c.label ?? '').slice(0, 100) || null, percent_off: pct, amount_off_inr: amt, plans,
         period: ['any', 'month', 'year'].includes(String(c.period)) ? String(c.period) : 'any',
         max_uses: c.max_uses ? Math.round(num(c.max_uses, 1, 100000, 'The coupon uses')) : null,
+        cycles_month: c.cycles_month === null || c.cycles_month === '' ? null : Math.round(num(c.cycles_month ?? 6, 1, 60, 'The monthly payments')),
+        cycles_year: c.cycles_year === null || c.cycles_year === '' ? null : Math.round(num(c.cycles_year ?? 1, 1, 10, 'The yearly payments')),
         expires_at: c.expires_at ? new Date(String(c.expires_at)).toISOString() : null,
       }
       const { data: used } = await db.from('plan_coupons').select('id').eq('code', ccode).maybeSingle()
