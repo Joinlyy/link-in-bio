@@ -39,3 +39,6 @@ verify_jwt = false
 
 [functions.partners]
 verify_jwt = false
+
+[functions.slack]
+verify_jwt = false
