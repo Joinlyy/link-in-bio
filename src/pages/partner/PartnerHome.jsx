@@ -53,6 +53,7 @@ export default function PartnerHome() {
     load()
   }
   async function savePw() {
+    if (pw.length < 8) return toast(`The password needs at least 8 characters (now ${pw.length}).`, 'error')
     setBusy('pw')
     const { error } = await supabase.auth.updateUser({ password: pw })
     setBusy('')
@@ -158,9 +159,9 @@ export default function PartnerHome() {
             <p className="eyebrow text-ink-500">Change your password</p>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
               <div className="flex-1"><PasswordInput label="New password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" /></div>
-              <Button variant="outline" loading={busy === 'pw'} disabled={pw.length < 10} onClick={savePw}>Change password</Button>
+              <Button variant="outline" loading={busy === 'pw'} onClick={savePw}>Change password</Button>
             </div>
-            <p className="text-xs text-ink-500">At least 10 characters. If you forget it, ask for a reset on the sign-in page and the admin will send you a new one.</p>
+            <p className="text-xs text-ink-500">At least 8 characters. If you forget it, ask for a reset on the sign-in page and the admin will send you a new one.</p>
           </Card>
         </>
       )}

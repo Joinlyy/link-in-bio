@@ -186,8 +186,8 @@ function useLength(props) {
   return [own, (e) => { setLen(e.currentTarget.value.length); props.onInput?.(e) }]
 }
 
-export function Input({ label, hint, error, className = '', ...props }) {
-  const limited = TEXTUAL.has(props.type) && !props.readOnly
+export function Input({ label, hint, error, noCount = false, className = '', ...props }) {
+  const limited = TEXTUAL.has(props.type) && !props.readOnly && !noCount
   const max = limited ? props.maxLength ?? defaultLimit({ type: props.type, label, placeholder: props.placeholder }) : undefined
   const [length, onInput] = useLength(props)
   return (

@@ -35,7 +35,7 @@ Deno.serve(handle(async (req) => {
     const code = String(body.code ?? '').trim().toLowerCase()
     if (name.length < 1 || name.length > 100) throw new HttpError(400, 'Enter the partner’s name')
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new HttpError(400, 'Enter a valid email address')
-    if (password.length < 10) throw new HttpError(400, 'The password needs at least 10 characters')
+    if (password.length < 8) throw new HttpError(400, `The password needs at least 8 characters (now ${password.length})`)
     if (!/^[a-z0-9]{3,20}$/.test(code)) throw new HttpError(400, 'The code must be 3 to 20 letters or digits')
     const terms = {
       bounty_inr: num(body.bounty_inr ?? 30, 0, 5000, 'The bounty'),
@@ -90,7 +90,7 @@ Deno.serve(handle(async (req) => {
 
   if (body.action === 'reset_password') {
     const password = String(body.password ?? '')
-    if (password.length < 10) throw new HttpError(400, 'The password needs at least 10 characters')
+    if (password.length < 8) throw new HttpError(400, `The password needs at least 8 characters (now ${password.length})`)
     const { data: p } = await db.from('partners').select('id, user_id').eq('id', String(body.partner_id ?? '')).maybeSingle()
     if (!p) throw new HttpError(404, 'Partner not found')
     const { error } = await db.auth.admin.updateUserById(p.user_id, { password })

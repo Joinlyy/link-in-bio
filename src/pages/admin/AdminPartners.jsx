@@ -114,18 +114,37 @@ export default function AdminPartners() {
   )
 }
 
+const MIN_PASSWORD = 8
+
 function NewPartner({ open, onClose, onDone }) {
   const toast = useToast()
   const [f, setF] = useState(blank)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [showErrors, setShowErrors] = useState(false)
   useEffect(() => {
     if (open) {
       setF(blank())
       setError('')
+      setShowErrors(false)
     }
   }, [open])
   const set = (patch) => setF((x) => ({ ...x, ...patch }))
+  const code = f.code || slug(f.name)
+
+  // Every rule is checked when you press Create, and each problem is shown next to its box
+  const errors = {}
+  if (!f.name.trim()) errors.name = 'Enter the partner’s name'
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) errors.email = 'Enter a valid email address'
+  if (f.password.length < MIN_PASSWORD) errors.password = `The password needs at least ${MIN_PASSWORD} characters (now ${f.password.length})`
+  if (code.length < 3) errors.code = 'The code needs 3 to 20 letters or digits'
+  if (f.withCoupon && f.couponCode.trim()) {
+    if (f.couponCode.trim().length < 3) errors.couponCode = 'The coupon code needs 3 to 24 letters or digits'
+    const v = Number(f.couponValue)
+    if (!(v > 0)) errors.couponValue = 'Enter an amount above zero'
+    else if (f.couponKind === 'percent' && v > 90) errors.couponValue = 'Percent off can be 90 at most'
+  }
+  const err = (key) => (showErrors ? errors[key] : undefined)
 
   function pickPreset(key) {
     const p = PRESETS.find((x) => x[0] === key)
@@ -134,10 +153,15 @@ function NewPartner({ open, onClose, onDone }) {
 
   async function create() {
     setError('')
+    const n = Object.keys(errors).length
+    if (n) {
+      setShowErrors(true)
+      return setError(`Please fix ${n === 1 ? 'the highlighted box' : `the ${n} highlighted boxes`} first.`)
+    }
     setBusy(true)
     try {
       await invokeFunction('partners', {
-        action: 'create', name: f.name, email: f.email, password: f.password, code: f.code || slug(f.name), contact: f.contact, note: f.note,
+        action: 'create', name: f.name, email: f.email, password: f.password, code, contact: f.contact, note: f.note,
         bounty_inr: Number(f.bounty_inr), share_pct: Number(f.share_pct), share_months: Number(f.share_months),
         coupon: f.withCoupon && f.couponCode.trim() ? {
           code: f.couponCode, label: `${f.name} audience coupon`,
@@ -154,49 +178,65 @@ function NewPartner({ open, onClose, onDone }) {
     setBusy(false)
   }
 
+  const section = 'rounded-2xl bg-cream p-4 sm:p-5'
   return (
     <Modal open={open} onClose={onClose} title="New partner" wide>
       <div className="grid gap-4">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Input label="Partner name" value={f.name} onChange={(e) => set({ name: e.target.value, ...(f.code === '' || f.code === slug(f.name) ? { code: slug(e.target.value) } : {}) })} />
-          <Input label="Their sign-in email" type="email" value={f.email} onChange={(e) => set({ email: e.target.value })} />
-          <Input label="Sign-in password (you share it with them)" value={f.password} onChange={(e) => set({ password: e.target.value })} hint="At least 10 characters. They can use it to sign in at joinlyy.com/signin." />
-          <Input label="Their referral code" value={f.code} maxLength={20} onChange={(e) => set({ code: e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '') })} hint={`Link: ${window.location.origin}/?ref=${f.code || 'code'}`} />
-          <Input label="Instagram or phone (optional)" value={f.contact} onChange={(e) => set({ contact: e.target.value })} />
-          <Input label="Note for yourself (optional)" value={f.note} onChange={(e) => set({ note: e.target.value })} />
+        <div className={section}>
+          <p className="mb-3 font-semibold">Sign-in</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input noCount label="Partner name" value={f.name} maxLength={100} error={err('name')} onChange={(e) => set({ name: e.target.value, ...(f.code === '' || f.code === slug(f.name) ? { code: slug(e.target.value) } : {}) })} />
+            <Input noCount label="Email (they sign in with it)" type="email" value={f.email} maxLength={200} error={err('email')} onChange={(e) => set({ email: e.target.value })} />
+            <div>
+              <Input noCount label="Password" value={f.password} maxLength={100} error={err('password')} onChange={(e) => set({ password: e.target.value })} />
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                <button type="button" onClick={() => set({ password: makePassword() })} className="inline-flex items-center gap-1 font-semibold underline underline-offset-2"><RefreshCw className="size-3.5" /> Make a new one</button>
+                <button type="button" onClick={() => navigator.clipboard.writeText(f.password).then(() => toast('Password copied'))} className="inline-flex items-center gap-1 font-semibold underline underline-offset-2"><Copy className="size-3.5" /> Copy</button>
+                <span className="text-ink-500">At least {MIN_PASSWORD} characters. You send it to them yourself.</span>
+              </div>
+            </div>
+            <div>
+              <Input noCount label="Referral code" value={f.code} maxLength={20} error={err('code')} onChange={(e) => set({ code: e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '') })} />
+              <p className="mt-2 truncate text-xs text-ink-500">Their link: <b className="text-ink">{window.location.origin}/?ref={code || 'code'}</b></p>
+            </div>
+            <Input noCount label="Instagram or phone (optional)" value={f.contact} maxLength={200} onChange={(e) => set({ contact: e.target.value })} />
+            <Input noCount label="Note for yourself (optional)" value={f.note} maxLength={500} onChange={(e) => set({ note: e.target.value })} />
+          </div>
         </div>
 
-        <div className="rounded-2xl bg-cream p-4">
+        <div className={section}>
           <p className="mb-3 font-semibold">Money terms</p>
           <Select label="Choose a plan or set your own" value={f.preset} onChange={(e) => pickPreset(e.target.value)} options={PRESETS.map(([v, l]) => ({ value: v, label: l }))} />
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            <Input label="Bounty per activated creator (₹)" type="number" min={0} max={5000} value={f.bounty_inr} onChange={(e) => set({ preset: 'custom', bounty_inr: e.target.value })} />
-            <Input label="Share of each plan payment (%)" type="number" min={0} max={100} value={f.share_pct} onChange={(e) => set({ preset: 'custom', share_pct: e.target.value })} />
-            <Input label="For how many months" type="number" min={0} max={60} value={f.share_months} onChange={(e) => set({ preset: 'custom', share_months: e.target.value })} />
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <Input noCount label="Bounty (₹)" type="number" min={0} max={5000} value={f.bounty_inr} onChange={(e) => set({ preset: 'custom', bounty_inr: e.target.value })} />
+            <Input noCount label="Share of payments (%)" type="number" min={0} max={100} value={f.share_pct} onChange={(e) => set({ preset: 'custom', share_pct: e.target.value })} />
+            <Input noCount label="For how many months" type="number" min={0} max={60} value={f.share_months} onChange={(e) => set({ preset: 'custom', share_months: e.target.value })} />
           </div>
-          <p className="mt-2 text-xs text-ink-500">Activated means the creator published a page and connected an account, scheduled a post, added a product or made a form. The share is taken from the plan price before GST.</p>
+          <p className="mt-3 text-xs text-ink-500">The bounty is paid once for each creator who becomes active (published a page and connected an account, scheduled a post, added a product or made a form). The share is taken from each plan payment before GST, from the creator’s first payment.</p>
         </div>
 
-        <div className="rounded-2xl bg-cream p-4">
+        <div className={section}>
           <label className="flex items-center gap-2 font-semibold"><input type="checkbox" className="size-4 accent-ink" checked={f.withCoupon} onChange={(e) => set({ withCoupon: e.target.checked })} /> Give their audience a coupon</label>
           {f.withCoupon && (
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              <Input label="Coupon code" value={f.couponCode} maxLength={24} placeholder={`${slug(f.name) || 'rahul'}20`} onChange={(e) => set({ couponCode: e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '') })} />
-              <Select label="Discount type" value={f.couponKind} onChange={(e) => set({ couponKind: e.target.value })} options={[{ value: 'percent', label: '% off' }, { value: 'amount', label: '₹ off' }]} />
-              <Input label={f.couponKind === 'percent' ? 'Percent off (max 90)' : 'Amount off (₹, before GST)'} type="number" min={1} value={f.couponValue} onChange={(e) => set({ couponValue: e.target.value })} />
-              <Select label="For which plan" value={f.couponPlans} onChange={(e) => set({ couponPlans: e.target.value })} options={[{ value: 'both', label: 'Creator and Pro' }, { value: 'pro', label: 'Creator only' }, { value: 'business', label: 'Pro only' }]} />
-              <Select label="Billing period" value={f.couponPeriod} onChange={(e) => set({ couponPeriod: e.target.value })} options={[{ value: 'any', label: 'Monthly or yearly' }, { value: 'month', label: 'Monthly only' }, { value: 'year', label: 'Yearly only' }]} />
-              <Input label="Max uses (empty = no limit)" type="number" min={1} value={f.couponMax} onChange={(e) => set({ couponMax: e.target.value })} />
-              <Input label="Valid until (optional)" type="date" value={f.couponExpires} onChange={(e) => set({ couponExpires: e.target.value })} />
-              <p className="text-xs text-ink-500 sm:col-span-2">The discount lasts as long as the person stays subscribed, because the subscription charges the same amount each time.</p>
-            </div>
+            <>
+              <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                <Input noCount label="Coupon code" value={f.couponCode} maxLength={24} placeholder={`${slug(f.name) || 'rahul'}20`} error={err('couponCode')} onChange={(e) => set({ couponCode: e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '') })} />
+                <Select label="Discount type" value={f.couponKind} onChange={(e) => set({ couponKind: e.target.value })} options={[{ value: 'percent', label: '% off' }, { value: 'amount', label: '₹ off' }]} />
+                <Input noCount label={f.couponKind === 'percent' ? 'Percent off' : 'Amount off (₹)'} type="number" min={1} value={f.couponValue} error={err('couponValue')} onChange={(e) => set({ couponValue: e.target.value })} />
+                <Select label="For which plan" value={f.couponPlans} onChange={(e) => set({ couponPlans: e.target.value })} options={[{ value: 'both', label: 'Creator and Pro' }, { value: 'pro', label: 'Creator only' }, { value: 'business', label: 'Pro only' }]} />
+                <Select label="Billing period" value={f.couponPeriod} onChange={(e) => set({ couponPeriod: e.target.value })} options={[{ value: 'any', label: 'Monthly or yearly' }, { value: 'month', label: 'Monthly only' }, { value: 'year', label: 'Yearly only' }]} />
+                <Input noCount label="Max uses (empty = none)" type="number" min={1} value={f.couponMax} onChange={(e) => set({ couponMax: e.target.value })} />
+                <Input noCount label="Valid until (optional)" type="date" value={f.couponExpires} onChange={(e) => set({ couponExpires: e.target.value })} />
+              </div>
+              <p className="mt-3 text-xs text-ink-500">The amount comes off the plan price before GST (percent off can be 90 at most) and lasts as long as the person stays subscribed. Leave the code empty to skip the coupon.</p>
+            </>
           )}
         </div>
 
         {error && <Alert>{error}</Alert>}
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button loading={busy} disabled={!f.name.trim() || !f.email.trim() || f.password.length < 10 || (f.code || slug(f.name)).length < 3} onClick={create}>Create partner</Button>
+          <Button loading={busy} onClick={create}>Create partner</Button>
         </div>
       </div>
     </Modal>
@@ -255,18 +295,24 @@ function PartnerDetail({ partner, onClose, onChanged, copy }) {
     if (err) throw err
   }, 'Saved')
 
-  const payout = () => run('payout', async () => {
+  const payout = () => {
+    if (!(Number(amount) > 0)) return setError('Enter how much you sent, above zero.')
+    return run('payout', async () => {
     const { error: err } = await supabase.rpc('admin_record_partner_payout', { p_partner: partner.id, p_amount: Number(amount), p_reference: reference, p_note: null })
     if (err) throw err
     setReference('')
     const { data } = await supabase.rpc('admin_partner_payouts', { p_partner: partner.id })
     setPayouts(data || [])
   }, 'Payout recorded')
+  }
 
-  const resetPw = () => run('pw', async () => {
-    await invokeFunction('partners', { action: 'reset_password', partner_id: partner.id, password: pw })
-    setPw('')
-  }, 'New password set. Send it to the partner.')
+  const resetPw = () => {
+    if (pw.length < MIN_PASSWORD) return setError(`The password needs at least ${MIN_PASSWORD} characters (now ${pw.length}).`)
+    return run('pw', async () => {
+      await invokeFunction('partners', { action: 'reset_password', partner_id: partner.id, password: pw })
+      setPw('')
+    }, 'New password set. Send it to the partner.')
+  }
 
   const toggleCoupon = (c) => run(`c${c.id}`, async () => {
     const next = c.status === 'active' ? 'paused' : 'active'
@@ -322,9 +368,9 @@ function PartnerDetail({ partner, onClose, onChanged, copy }) {
               {[['Earned', inr(partner.earned)], ['Paid out', inr(partner.paid_out)], ['Owed', inr(partner.owed)]].map(([k, v]) => <div key={k} className="rounded-2xl bg-cream p-3"><p className="text-xs text-ink-500">{k}</p><p className="font-display text-xl font-bold">{v}</p></div>)}
             </div>
             <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-              <Input label="Amount you sent (₹)" type="number" min={0} value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <Input noCount label="Amount you sent (₹)" type="number" min={0} value={amount} onChange={(e) => setAmount(e.target.value)} />
               <Input label="UPI reference (UTR)" value={reference} onChange={(e) => setReference(e.target.value)} />
-              <Button loading={busy === 'payout'} disabled={!(Number(amount) > 0)} onClick={payout}>Record payout</Button>
+              <Button loading={busy === 'payout'} onClick={payout}>Record payout</Button>
             </div>
             <p className="text-xs text-ink-500">Send the money to {partner.upi_id ? <b>{partner.upi_id}</b> : 'their UPI ID (they have not added one yet)'} from your own UPI app, then record it here.</p>
             {payouts === null ? <Spinner /> : payouts.length > 0 && (
@@ -354,9 +400,9 @@ function PartnerDetail({ partner, onClose, onChanged, copy }) {
           <div className="space-y-3">
             {partner.reset_requested && <Alert tone="info">This partner asked for a password reset.</Alert>}
             <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
-              <Input label="New password" value={pw} onChange={(e) => setPw(e.target.value)} hint="At least 10 characters. Send it to the partner yourself." />
+              <Input noCount label="New password" value={pw} onChange={(e) => setPw(e.target.value)} hint={`At least ${MIN_PASSWORD} characters. Send it to the partner yourself.`} />
               <Button variant="outline" onClick={() => setPw(makePassword())}><RefreshCw className="size-4" /> Make one</Button>
-              <Button loading={busy === 'pw'} disabled={pw.length < 10} onClick={resetPw}><KeyRound className="size-4" /> Set password</Button>
+              <Button loading={busy === 'pw'} onClick={resetPw}><KeyRound className="size-4" /> Set password</Button>
             </div>
           </div>
         )}

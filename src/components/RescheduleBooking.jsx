@@ -24,7 +24,7 @@ export default function RescheduleBooking({ booking, product, onClose, onDone })
   }, [booking])
 
   async function confirm() {
-    if (!slot) return setError('Pick a new time')
+    if (!slot) return setError('Pick a date and a time above first.')
     setBusy(true)
     setError('')
     const { error: err } = await supabase.rpc('creator_reschedule_booking', { p_booking_id: booking.id, p_slot: slot })
@@ -47,7 +47,7 @@ export default function RescheduleBooking({ booking, product, onClose, onDone })
           {error && <Alert>{error}</Alert>}
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={onClose}>Keep as it is</Button>
-            <Button loading={busy} disabled={!slot} onClick={confirm}>Move session and email buyer</Button>
+            <Button loading={busy} onClick={confirm}>Move session and email buyer</Button>
           </div>
         </div>
       )}

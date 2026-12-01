@@ -134,7 +134,7 @@ export default function Billing() {
     return Object.fromEntries(results)
   }
   async function applyCoupon() {
-    if (!couponText.trim()) return
+    if (!couponText.trim()) return setCouponMsg('Type your coupon code first.')
     setCouponBusy(true)
     setCouponMsg('')
     const res = await checkCoupon(couponText.trim())
@@ -307,7 +307,7 @@ export default function Billing() {
             ) : (
               <form onSubmit={(e) => { e.preventDefault(); applyCoupon() }} className="flex flex-col gap-2 sm:flex-row sm:items-end">
                 <div className="flex-1"><Input label="Have a coupon?" placeholder="Enter your code" maxLength={24} value={couponText} onChange={(e) => setCouponText(e.target.value)} /></div>
-                <Button type="submit" variant="outline" loading={couponBusy} disabled={!couponText.trim()}>Apply</Button>
+                <Button type="submit" variant="outline" loading={couponBusy}>Apply</Button>
               </form>
             )}
             {couponMsg && <p className="mt-2 text-sm font-medium text-red-600">{couponMsg}</p>}

@@ -40,6 +40,10 @@ export default function AdminCoupons() {
 
   async function create() {
     setFormError('')
+    const v = Number(f.value)
+    if (f.code.length < 3) return setFormError('The code needs 3 to 24 lowercase letters or digits.')
+    if (!(v > 0)) return setFormError('Enter how much the coupon takes off, above zero.')
+    if (f.kind === 'percent' && v > 90) return setFormError('Percent off can be 90 at most.')
     setBusy(true)
     const { error: err } = await supabase.from('plan_coupons').insert({
       code: f.code.trim().toLowerCase(), label: f.label.trim() || null,
@@ -110,7 +114,7 @@ export default function AdminCoupons() {
           {formError && <Alert>{formError}</Alert>}
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button loading={busy} disabled={f.code.length < 3 || !(Number(f.value) > 0)} onClick={create}>Create coupon</Button>
+            <Button loading={busy} onClick={create}>Create coupon</Button>
           </div>
         </div>
       </Modal>

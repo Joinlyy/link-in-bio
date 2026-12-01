@@ -113,6 +113,16 @@ function WhatsappAlertsCard() {
               <Button variant="outline" loading={busy} disabled={!page.alert_whatsapp || changed || tested === page.alert_whatsapp} onClick={test}>{tested === page.alert_whatsapp ? 'Test sent' : 'Send a test'}</Button>
             </div>
           )}
+          {canEdit && (
+            <p className="mt-2 text-xs text-ink-500">
+              {!digits ? 'Type your WhatsApp number to turn on alerts.'
+                : wrong ? 'That number does not look right yet.'
+                : changed ? 'Save the number first. Then you can send a test.'
+                : tested === page.alert_whatsapp ? 'Test sent. Change the number if you want to test another one.'
+                : !page.alert_whatsapp ? 'Save the number to send a test.'
+                : 'You can send one test to this number.'}
+            </p>
+          )}
         </>
       )}
       {recent.length > 0 && (
