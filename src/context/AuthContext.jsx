@@ -190,6 +190,7 @@ export function RequireCreator({ children }) {
 export function RequirePartner({ children }) {
   const { profile, loading } = useAuth()
   if (loading) return <FullScreenLoader />
+  if (!profile) return <FullScreenLoader />
   if (profile?.role !== 'partner') return <Navigate to="/" replace />
   return children
 }

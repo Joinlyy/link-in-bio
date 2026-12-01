@@ -59,7 +59,9 @@ export default function PlanUsage({ pageId }) {
   if (meters.length === 0) return null
   const pct = (m) => Math.min(100, Math.round((m.used / m.limit) * 100))
   const worst = meters.reduce((w, m) => (pct(m) > pct(w) ? m : w), meters[0])
-  const hot = pct(worst) >= 80 && NEXT[planId]
+  // The card stays out of the way until a limit is close
+  if (pct(worst) < 75) return null
+  const hot = Boolean(NEXT[planId])
   const full = pct(worst) >= 100
 
   return (
@@ -87,7 +89,7 @@ export default function PlanUsage({ pageId }) {
                 <span className="text-ink-600">{fmt(m.used)} of {fmt(m.limit)}</span>
               </div>
               <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-cream" role="progressbar" aria-valuenow={m.used} aria-valuemin={0} aria-valuemax={m.limit} aria-label={m.label}>
-                <div className={`h-full rounded-full ${p >= 100 ? 'bg-rose' : p >= 80 ? 'bg-lime' : 'bg-ink'}`} style={{ width: `${Math.max(p, m.used > 0 ? 3 : 0)}%` }} />
+                <div className={`h-full rounded-full ${p >= 100 ? 'bg-rose' : p >= 75 ? 'bg-lime' : 'bg-ink'}`} style={{ width: `${Math.max(p, m.used > 0 ? 3 : 0)}%` }} />
               </div>
             </li>
           )

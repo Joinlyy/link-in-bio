@@ -34,7 +34,10 @@ export default function SignIn() {
       const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
       setLoading(false)
       if (err) return setError(err.message === 'Invalid login credentials' ? 'Wrong email or password.' : errorMessage(err))
-      navigate(next, { replace: true })
+      // Partners and the super admin have their own home: go there directly, not through the creator dashboard
+      const { data: who } = await supabase.auth.getUser()
+      const { data: me } = who?.user ? await supabase.from('profiles').select('role').eq('id', who.user.id).maybeSingle() : { data: null }
+      navigate(me?.role === 'partner' ? '/partner' : me?.role === 'admin' && next === '/dashboard' ? '/admin' : next, { replace: true })
     } else {
       const { error: err } = await supabase.auth.signInWithOtp({
         email: email.trim(),
