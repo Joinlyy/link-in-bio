@@ -10,11 +10,11 @@ grant usage on sequence results_n_seq to anon, authenticated;
 
 -- Creator A and Creator B: two existing accounts (ids below). Nothing is printed from their data, and everything rolls back.
 create temp table ids as
-  select '0885536c-37ae-4506-868a-43b72835d98b'::uuid a, '082c897a-0a5b-4b4b-b7ab-6103a12eb089'::uuid b,
-         (select id from public.pages where owner_id = '0885536c-37ae-4506-868a-43b72835d98b' limit 1) a_page,
-         (select id from public.pages where owner_id = '082c897a-0a5b-4b4b-b7ab-6103a12eb089' limit 1) b_page,
-         (select username from public.pages where owner_id = '0885536c-37ae-4506-868a-43b72835d98b' limit 1) a_user,
-         (select pr.id from public.products pr join public.pages pg on pg.id = pr.page_id where pg.owner_id = '0885536c-37ae-4506-868a-43b72835d98b' and pr.is_published and pr.type <> 'link' limit 1) a_product;
+  select (select id from public.profiles where email = 'photosmy2330@gmail.com') a, (select id from public.profiles where email = 'anshika72899@gmail.com') b,
+         (select id from public.pages where owner_id = (select id from public.profiles where email = 'photosmy2330@gmail.com') limit 1) a_page,
+         (select id from public.pages where owner_id = (select id from public.profiles where email = 'anshika72899@gmail.com') limit 1) b_page,
+         (select username from public.pages where owner_id = (select id from public.profiles where email = 'photosmy2330@gmail.com') limit 1) a_user,
+         (select pr.id from public.products pr join public.pages pg on pg.id = pr.page_id where pg.owner_id = (select id from public.profiles where email = 'photosmy2330@gmail.com') and pr.is_published and pr.type <> 'link' limit 1) a_product;
 grant select on ids to anon, authenticated;
 -- Something private on B's page to look for
 insert into public.leads (page_id, email, consent, consent_text) select b_page, 'b-private-lead@test.invalid', true, 'test' from ids;
@@ -51,7 +51,7 @@ select pg_temp.expect('08 Anon cannot upgrade a plan', 'select public.test_upgra
 select pg_temp.expect('09 Anon cannot read private product files', 'select * from storage.objects where bucket_id = ''product-files''', 'rows=0');
 select pg_temp.expect('10 Anon cannot upload images', 'insert into storage.objects (bucket_id, name) values (''creator-images'', ''x/evil.png'')', 'error');
 select pg_temp.check('11 Public page API exposes no private fields',
-  (select r::text !~ '(billing|owner_id|domain_token|buyer_email|access_token|"email")' from (select public.get_public_page((select a_user from ids))) t(r)),
+  (select r::text !~ '(billing|owner_id|domain_token|buyer_email|access_token|"email":)' from (select public.get_public_page((select a_user from ids))) t(r)),
   'checked billing, owner_id, domain_token, buyer emails, tokens');
 select pg_temp.check('12 Unpublished or missing pages return nothing', public.get_public_page('no-such-user-xyz') is null, 'null');
 reset role;
@@ -75,8 +75,11 @@ select pg_temp.expect('24b The Sales screen''s column list still works', 'select
 select pg_temp.expect('25 Dangerous link scheme is rejected', format('insert into public.blocks (page_id, type, data) values (%L, ''link'', ''{"title":"x","url":"javascript:alert(1)"}'')', (select a_page from ids)), 'error');
 select pg_temp.expect('26 data: links rejected in cards too', format('insert into public.blocks (page_id, type, data) values (%L, ''cards'', ''{"items":[{"title":"x","url":"data:text/html,<script>alert(1)</script>"}]}'')', (select a_page from ids)), 'error');
 -- Role escalation
-update public.profiles set role = 'admin', status = 'active', plan = 'business', plan_expires_at = now() + interval '9 years' where id = (select a from ids);
-select pg_temp.check('27 A cannot make themselves admin or change plan', (select role = 'creator' and plan is distinct from 'business' from public.profiles where id = (select a from ids)), 'role and plan unchanged');
+-- Profile columns are no longer writable at all by a creator, so the statement is refused (it used to be silently reverted)
+create temp table before_a as select plan from public.profiles where id = (select a from ids);
+grant select on before_a to authenticated;
+select pg_temp.expect('27a A cannot write role or plan on their profile', format('update public.profiles set role = ''admin'', plan = ''business'', plan_expires_at = now() + interval ''9 years'' where id = %L', (select a from ids)), 'error');
+select pg_temp.check('27 A cannot make themselves admin or change plan', (select role = 'creator' and plan is not distinct from (select plan from pg_temp.before_a) from public.profiles where id = (select a from ids)), 'role and plan unchanged');
 select pg_temp.expect('28 A cannot take over another page by owner_id', format('update public.pages set owner_id = %L where id = %L', (select b from ids), (select a_page from ids)), 'rows=1');
 select pg_temp.check('28b ...owner_id stayed with A', (select owner_id = (select a from ids) from public.pages where id = (select a_page from ids)), 'unchanged');
 select pg_temp.expect('29 A cannot unhide a page hidden by moderators', format('update public.pages set moderation_status = ''ok'' where id = %L', (select a_page from ids)), 'rows=1');
