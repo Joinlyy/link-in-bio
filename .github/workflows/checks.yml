@@ -37,7 +37,11 @@ jobs:
         with:
           version: latest
       - name: Stop when the Supabase token is missing
-        run: test -n "$SUPABASE_ACCESS_TOKEN" || (echo "Add the SUPABASE_ACCESS_TOKEN secret in GitHub: Settings, Secrets and variables, Actions" && exit 1)
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "Add the SUPABASE_ACCESS_TOKEN secret in the GitHub repository settings (Secrets and variables, Actions)"
+            exit 1
+          fi
       - run: supabase link --project-ref sdxvwmkzjqwmvsyscxup
       - name: Apply new database migrations
         run: supabase db push --linked
