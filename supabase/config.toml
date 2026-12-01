@@ -36,3 +36,6 @@ verify_jwt = false
 
 [functions.social]
 verify_jwt = false
+
+[functions.partners]
+verify_jwt = false

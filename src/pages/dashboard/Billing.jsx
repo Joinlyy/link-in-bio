@@ -5,7 +5,7 @@ import { usePage } from '../../context/PageContext'
 import { errorMessage, supabase } from '../../lib/supabase'
 import { usePlan } from '../../lib/usePlan'
 import { formatInr } from '../../lib/images'
-import { Alert, Badge, Button, Card, Empty, Modal, Spinner, useToast } from '../../components/ui'
+import { Alert, Badge, Button, Card, Empty, Input, Modal, Spinner, useToast } from '../../components/ui'
 import { DataTable, useViewMode, ViewToggle } from '../../components/DataTable'
 import { PageHeading } from './DashboardLayout'
 import { featureList, planDeal } from '../../lib/plans'
@@ -83,6 +83,12 @@ export default function Billing() {
   const [plans, setPlans] = useState(null)
   const [history, setHistory] = useState(null)
   const [period, setPeriod] = useState('month')
+  // A coupon is checked for every paid plan and the current period, before the payment window opens
+  const [couponText, setCouponText] = useState('')
+  const [couponCode, setCouponCode] = useState('')
+  const [couponRes, setCouponRes] = useState({})
+  const [couponMsg, setCouponMsg] = useState('')
+  const [couponBusy, setCouponBusy] = useState(false)
   const [busy, setBusy] = useState(null)
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [rzp, setRzp] = useState(null) // { enabled, mode }
@@ -119,12 +125,56 @@ export default function Billing() {
     reloadPages()
   }
 
+  async function checkCoupon(code, per = period) {
+    const paid = plans.filter((x) => x.id !== 'free')
+    const results = await Promise.all(paid.map(async (x) => {
+      const { data, error } = await supabase.rpc('check_plan_coupon', { p_code: code, p_plan: x.id, p_period: per })
+      return [x.id, error ? { ok: false, message: errorMessage(error) } : data]
+    }))
+    return Object.fromEntries(results)
+  }
+  async function applyCoupon() {
+    if (!couponText.trim()) return
+    setCouponBusy(true)
+    setCouponMsg('')
+    const res = await checkCoupon(couponText.trim())
+    setCouponBusy(false)
+    const good = Object.values(res).some((r) => r?.ok)
+    if (!good) {
+      setCouponRes({})
+      setCouponCode('')
+      return setCouponMsg(Object.values(res).find((r) => r?.message)?.message || 'That coupon is not valid')
+    }
+    setCouponRes(res)
+    setCouponCode(couponText.trim())
+    setCouponMsg('')
+  }
+  function removeCoupon() {
+    setCouponRes({})
+    setCouponCode('')
+    setCouponText('')
+    setCouponMsg('')
+  }
+  // The period changed: the coupon may apply differently (for example monthly only)
+  useEffect(() => {
+    if (!couponCode) return
+    checkCoupon(couponCode, period).then((res) => {
+      if (Object.values(res).some((r) => r?.ok)) setCouponRes(res)
+      else {
+        setCouponRes({})
+        setCouponCode('')
+        setCouponMsg(Object.values(res).find((r) => r?.message)?.message || 'That coupon does not apply to this period')
+      }
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [period])
+
   /** Pays through Razorpay. The plan is switched on by the server after it checks Razorpay's own records. */
   async function buy(p) {
     setPayError('')
     setBusy(p.id)
     try {
-      const r = await payForPlan({ plan: p.id, period, onFailed: setPayError })
+      const r = await payForPlan({ plan: p.id, period, coupon: couponRes[p.id]?.ok ? couponCode : undefined, onFailed: setPayError })
       if (r.dismissed) return
       if (r.activated) toast(`You’re on ${p.name}. Thank you!`)
       else setConfirming(true)
@@ -247,11 +297,29 @@ export default function Billing() {
             ))}
           </div>
         </div>
+        {rzp?.enabled && (
+          <div className="mt-5 rounded-2xl bg-cream p-4">
+            {couponCode ? (
+              <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                <Badge tone="green">Coupon {couponCode.toUpperCase()} applied</Badge>
+                <button type="button" onClick={removeCoupon} className="text-xs font-semibold underline underline-offset-2">Remove</button>
+              </p>
+            ) : (
+              <form onSubmit={(e) => { e.preventDefault(); applyCoupon() }} className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                <div className="flex-1"><Input label="Have a coupon?" placeholder="Enter your code" maxLength={24} value={couponText} onChange={(e) => setCouponText(e.target.value)} /></div>
+                <Button type="submit" variant="outline" loading={couponBusy} disabled={!couponText.trim()}>Apply</Button>
+              </form>
+            )}
+            {couponMsg && <p className="mt-2 text-sm font-medium text-red-600">{couponMsg}</p>}
+          </div>
+        )}
         <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {plans.map((p) => {
             const isCurrent = p.id === plan.plan
             const d = planDeal(p, period)
-            const price = d.price
+            const cr = couponRes[p.id]
+            const couponOn = Boolean(cr?.ok)
+            const price = couponOn ? Number(cr.base) : d.price
             const highlight = d.badge === 'Best seller'
             return (
               <div key={p.id} className={`relative flex flex-col rounded-3xl p-6 ${highlight ? 'bg-lime ring-2 ring-ink' : 'bg-cream'}`}>
@@ -262,11 +330,12 @@ export default function Billing() {
                 </div>
                 <p className="mt-1 text-sm text-ink-600">{d.tagline}</p>
                 <p className="mt-5 font-display text-4xl font-bold tracking-tight">
-                  {d.was && <span className="mr-2 text-xl font-medium text-ink-400 line-through">{formatInr(d.was)}</span>}
+                  {(couponOn ? d.price : d.was) ? <span className="mr-2 text-xl font-medium text-ink-400 line-through">{formatInr(couponOn ? d.price : d.was)}</span> : null}
                   {price ? formatInr(price) : '₹0'}
                   <span className="text-base font-medium text-ink-500"> / {period === 'year' ? 'year' : 'month'}{price ? ' + GST' : ''}</span>
                 </p>
-                {d.perDay && <p className="mt-1 text-sm font-semibold text-teal">Just ₹{d.perDay} a day{d.yearSave ? ` · 2 months free (save ${formatInr(d.yearSave)})` : ''}</p>}
+                {couponOn && <p className="mt-1 text-sm font-semibold text-teal">Coupon {couponCode.toUpperCase()}: {formatInr(cr.discount)} off, for as long as you stay subscribed</p>}
+                {d.perDay && !couponOn && <p className="mt-1 text-sm font-semibold text-teal">Just ₹{d.perDay} a day{d.yearSave ? ` · 2 months free (save ${formatInr(d.yearSave)})` : ''}</p>}
                 {price > 0 && <p className="mt-1 text-xs text-ink-600">You pay {money2(withGst(price).total)} with 18% GST ({money2(withGst(price).gst)}), renewing automatically</p>}
                 <ul className="mt-5 flex-1 space-y-2 text-sm">
                   {featureList(p.features || {}).map((f) => (

@@ -278,24 +278,42 @@ async function createSubscription(req: Request, db: SupabaseClient, body: Json) 
   const planId = String(body.plan ?? '')
   const period = body.period === 'year' ? 'year' : body.period === 'month' ? 'month' : null
   if (!period || !['pro', 'business'].includes(planId)) throw new HttpError(400, 'Choose a plan and a period')
-  const price = await planPrice(db, planId, period)
+  let price = await planPrice(db, planId, period)
 
   const { data: current } = await db.from('billing_subscriptions').select('id, status, plan, cancel_at_cycle_end').eq('user_id', user.id).in('status', ['authenticated', 'active', 'pending'])
   if (current?.length) throw new HttpError(409, 'You already have a subscription. Turn off auto-renew on the Billing page first, and subscribe again when it ends.')
   // Old checkouts that were never paid are closed so they can not be completed later by accident
   await db.from('billing_subscriptions').update({ status: 'expired', updated_at: new Date().toISOString() }).eq('user_id', user.id).eq('status', 'created')
 
-  const rzpPlan = await ensureRazorpayPlan(db, planId, price.name, period, price.paise)
-  const made = await rzp('/subscriptions', 'POST', {
-    plan_id: rzpPlan, total_count: period === 'year' ? 10 : 120, quantity: 1, customer_notify: 1,
-    notes: { user_id: user.id, plan: planId, period, mode: MODE },
-  })
-  const { error } = await db.from('billing_subscriptions').insert({
-    user_id: user.id, plan: planId, period, mode: MODE, rzp_subscription_id: made.id, rzp_plan_id: rzpPlan, status: 'created',
-    base_inr: price.base, gst_inr: price.gst, total_inr: price.total,
-  })
-  if (error) throw error
-  return json({ subscription_id: made.id, key_id: KEY_ID, mode: MODE, name: 'Joinlyy', description: `${price.name} plan, ${period === 'year' ? 'yearly' : 'monthly'} (incl. 18% GST)`, email: user.email, ...price })
+  // A coupon takes its amount off the price before GST. One redemption is used now and given back if anything below fails.
+  const couponCode = String(body.coupon ?? '').trim()
+  let coupon: Json | null = null
+  let list = price
+  if (couponCode) {
+    const { data: r, error: cErr } = await db.rpc('plan_coupon_apply', { p_user: user.id, p_code: couponCode, p_plan: planId, p_period: period, p_reserve: true })
+    if (cErr) throw cErr
+    if (!r?.ok) throw new HttpError(400, String(r?.message || 'That coupon is not valid'))
+    coupon = r
+    price = { name: price.name, ...quote(Number(r.base)) }
+  }
+
+  try {
+    const rzpPlan = await ensureRazorpayPlan(db, planId, price.name, period, price.paise)
+    const made = await rzp('/subscriptions', 'POST', {
+      plan_id: rzpPlan, total_count: period === 'year' ? 10 : 120, quantity: 1, customer_notify: 1,
+      notes: { user_id: user.id, plan: planId, period, mode: MODE, ...(coupon ? { coupon: coupon.code } : {}) },
+    })
+    const { error } = await db.from('billing_subscriptions').insert({
+      user_id: user.id, plan: planId, period, mode: MODE, rzp_subscription_id: made.id, rzp_plan_id: rzpPlan, status: 'created',
+      base_inr: price.base, gst_inr: price.gst, total_inr: price.total,
+      ...(coupon ? { coupon_id: coupon.coupon_id, coupon_code: coupon.code, list_base_inr: list.base } : {}),
+    })
+    if (error) throw error
+    return json({ subscription_id: made.id, key_id: KEY_ID, mode: MODE, name: 'Joinlyy', description: `${price.name} plan, ${period === 'year' ? 'yearly' : 'monthly'} (incl. 18% GST)`, email: user.email, ...price, coupon: coupon ? { code: coupon.code, discount: coupon.discount } : null })
+  } catch (e) {
+    if (coupon) await db.rpc('plan_coupon_release', { p_id: coupon.coupon_id })
+    throw e
+  }
 }
 
 async function verify(req: Request, db: SupabaseClient, body: Json) {

@@ -155,7 +155,7 @@ function Scheduler() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-sm text-white/55">Then from ₹199 a month: 60 posts and 45 videos. Pro: 90 posts and 60 videos.</p>
+          <p className="mt-4 text-sm text-white/55">Then from ₹249 a month: 60 posts and 45 videos. Pro: 90 posts and 60 videos.</p>
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
             <a href="/signup" className="inline-flex h-12 items-center gap-2 rounded-full bg-lime px-6 text-sm font-semibold text-ink">
               Start free <ArrowUpRight className="size-4" />
@@ -364,7 +364,7 @@ function Pricing() {
         <div className="mt-10 h-72 animate-pulse rounded-3xl bg-cream-200" />
       ) : (
         <>
-          <p className="mt-6 inline-flex rounded-full bg-lime px-4 py-1.5 text-sm font-bold text-ink">Launch offer: save up to 33% on every paid plan</p>
+          {Math.max(0, ...plans.map((x) => planDeal(x, period).savePct)) > 0 && <p className="mt-6 inline-flex rounded-full bg-lime px-4 py-1.5 text-sm font-bold text-ink">Launch offer: save up to {Math.max(...plans.map((x) => planDeal(x, period).savePct))}% on every paid plan</p>}
           <div className={`mt-8 grid gap-5 ${plans.length > 2 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
             {plans.map((p) => {
               const d = planDeal(p, period)

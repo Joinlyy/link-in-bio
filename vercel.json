@@ -9,7 +9,7 @@
       "destination": "/api/sitemap"
     },
     {
-      "source": "/((?!assets/|api/|dashboard|admin|signin|signup|forgot-password|reset-password|auth/|onboarding|instagram/|invoices/|order/|f/|sitemap\\.xml|robots\\.txt).*)",
+      "source": "/((?!assets/|api/|dashboard|admin|signin|signup|forgot-password|reset-password|auth/|onboarding|instagram/|invoices/|order/|f/|partner/|partner$|sitemap\\.xml|robots\\.txt).*)",
       "destination": "/api/seo?path=/$1"
     },
     {
@@ -62,6 +62,15 @@
     },
     {
       "source": "/f/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/partner",
       "headers": [
         {
           "key": "X-Robots-Tag",

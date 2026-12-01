@@ -96,7 +96,7 @@ const BASE_PAGES = [
       ['How do buyers get digital products?', 'As soon as the payment succeeds, the buyer opens their order page and downloads the file or accesses the content.'],
       ['What is the refund policy?', 'Buyers email support@joinlyy.com with the creator name, the product and a screenshot of the payment. See the refund policy on joinlyy.com/refund-policy.'],
       ['Can I sell without a website?', 'Yes. Your Joinlyy page is your storefront, and every product has its own shareable link.'],
-      ['What does it cost?', 'You can start on the free Starter plan. Creator is ₹199 a month and Pro is ₹399 a month, with two months free on yearly billing.'],
+      ['What does it cost?', 'You can start on the free Starter plan. Creator is ₹249 a month and Pro is ₹449 a month, with two months free on yearly billing.'],
     ],
     related: ['link-in-bio-for-indian-creators', 'creator-media-kit-generator', 'free-link-in-bio'],
   },
@@ -109,7 +109,7 @@ const BASE_PAGES = [
     intro: 'If you are comparing link in bio tools like Linktree, Beacons or Stan, here is what Joinlyy is built around: the way Indian creators sell, get paid and talk to their audience.',
     sections: [
       { h2: 'What is different', body: [
-        { list: ['UPI payments at checkout, with your earnings sent to your UPI ID in 2 working days', 'Free Instagram comment to DM automation on the Starter plan', 'Email alerts for new orders, leads and brand enquiries, and WhatsApp alerts on Pro', 'Hindi and English pages, with Hindi templates', 'Prices in rupees: Creator ₹199 a month, Pro ₹399 a month', 'A one-click media kit PDF to send to brands'] },
+        { list: ['UPI payments at checkout, with your earnings sent to your UPI ID in 2 working days', 'Free Instagram comment to DM automation on the Starter plan', 'Email alerts for new orders, leads and brand enquiries, and WhatsApp alerts on Pro', 'Hindi and English pages, with Hindi templates', 'Prices in rupees: Creator ₹249 a month, Pro ₹449 a month', 'A one-click media kit PDF to send to brands'] },
       ] },
       { h2: 'What you still get', body: [
         'Everything you expect from a link in bio: unlimited links, social icons, 33 templates, themes and fonts, analytics, lead capture, embeds for YouTube, Instagram and Spotify, and a custom look for every page.',
@@ -186,7 +186,7 @@ const BASE_PAGES = [
         { list: ['One link in bio page with all 33 templates', 'Unlimited links, social icons and embeds', 'Free comment to DM automation (30 posts, 1,000 DMs a month)', 'Post scheduler free for 10 days (Instagram, LinkedIn, YouTube)', 'Digital products, paid sessions and lead forms', 'Media kit and PDF download', 'Page analytics and a Hindi and English interface'] },
       ] },
       { h2: 'Upgrade when it makes sense', body: [
-        'Creator is ₹199 a month (list price ₹299) and Pro is ₹399 a month (list price ₹599), with two months free on yearly billing. Paid plans add more automations and DMs, higher scheduling limits for Instagram, LinkedIn and YouTube posts, coupons and offers, longer analytics history, lead export, team access and removing our branding.',
+        'Creator is ₹249 a month (list price ₹299) and Pro is ₹449 a month (list price ₹599), with two months free on yearly billing. Paid plans add more automations and DMs, higher scheduling limits for Instagram, LinkedIn and YouTube posts, coupons and offers, longer analytics history, lead export, team access and removing our branding.',
       ] },
     ],
     faq: [

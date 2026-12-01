@@ -1,0 +1,118 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Plus, Ticket } from 'lucide-react'
+import { errorMessage, supabase } from '../../lib/supabase'
+import { Alert, Badge, Button, Card, Empty, Input, Modal, Select, Spinner, useToast } from '../../components/ui'
+import { DataTable } from '../../components/DataTable'
+import { PageHeading } from '../dashboard/DashboardLayout'
+
+const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+const day = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'No end date')
+const STATUS = { active: ['green', 'Active'], paused: ['lilac', 'Paused'], stopped: ['red', 'Stopped'] }
+const PLAN_LABEL = { pro: 'Creator', business: 'Pro' }
+const blank = () => ({ code: '', label: '', kind: 'percent', value: 20, plans: 'both', period: 'any', max: '', expires: '', partner: '', note: '' })
+
+/** Coupons for buying a Creator or Pro plan. Shown to a creator on the Billing page before the payment window. */
+export default function AdminCoupons() {
+  const toast = useToast()
+  const [rows, setRows] = useState(null)
+  const [partners, setPartners] = useState([])
+  const [error, setError] = useState('')
+  const [open, setOpen] = useState(false)
+  const [f, setF] = useState(blank)
+  const [busy, setBusy] = useState(false)
+  const [formError, setFormError] = useState('')
+
+  const load = useCallback(async () => {
+    const [{ data, error: err }, { data: pr }] = await Promise.all([
+      supabase.from('plan_coupons').select('*, partners(name)').order('created_at', { ascending: false }),
+      supabase.rpc('admin_partners'),
+    ])
+    if (err) return setError(errorMessage(err))
+    setRows(data || [])
+    setPartners((pr || []).map((p) => ({ id: p.id, name: p.name })))
+  }, [])
+  useEffect(() => {
+    load()
+  }, [load])
+
+  const set = (patch) => setF((x) => ({ ...x, ...patch }))
+
+  async function create() {
+    setFormError('')
+    setBusy(true)
+    const { error: err } = await supabase.from('plan_coupons').insert({
+      code: f.code.trim().toLowerCase(), label: f.label.trim() || null,
+      percent_off: f.kind === 'percent' ? Number(f.value) : null, amount_off_inr: f.kind === 'amount' ? Number(f.value) : null,
+      plans: f.plans === 'both' ? ['pro', 'business'] : [f.plans], period: f.period,
+      max_uses: f.max ? Number(f.max) : null, expires_at: f.expires ? new Date(`${f.expires}T23:59:59+05:30`).toISOString() : null,
+      partner_id: f.partner || null, note: f.note.trim() || null,
+    })
+    setBusy(false)
+    if (err) return setFormError(/plan_coupons_code_key/.test(err.message) ? 'That code already exists' : /plan_coupons_code_check/.test(err.message) ? 'The code needs 3 to 24 lowercase letters or digits' : errorMessage(err))
+    toast('Coupon created')
+    setOpen(false)
+    setF(blank())
+    load()
+  }
+
+  async function setStatus(c, status) {
+    const { error: err } = await supabase.from('plan_coupons').update({ status }).eq('id', c.id)
+    if (err) return toast(errorMessage(err), 'error')
+    load()
+  }
+
+  if (error) return <Alert>{error}</Alert>
+  if (!rows) return <div className="grid h-60 place-items-center"><Spinner /></div>
+
+  return (
+    <div className="space-y-4">
+      <PageHeading title="Coupons." italic="For plan purchases." actions={<Button onClick={() => { setF(blank()); setFormError(''); setOpen(true) }}><Plus className="size-4" /> New coupon</Button>}>
+        A creator enters a coupon on the Billing page before the payment window opens. The discount comes off the plan price before GST and lasts as long as they stay subscribed. A coupon tied to a partner stops working when you pause or stop that partner.
+      </PageHeading>
+
+      {rows.length === 0 ? (
+        <Empty icon={Ticket} title="No coupons yet" action={<Button onClick={() => setOpen(true)}>Create a coupon</Button>}>Make a launch offer, or a code for one person.</Empty>
+      ) : (
+        <Card className="overflow-hidden">
+          <DataTable bare rows={rows} minWidth={980} columns={[
+            { key: 'c', label: 'Code', value: (r) => r.code, render: (r) => <span className="font-semibold">{r.code.toUpperCase()}{r.label && <span className="block text-xs font-normal text-ink-500">{r.label}</span>}</span> },
+            { key: 'd', label: 'Discount', value: (r) => Number(r.percent_off || r.amount_off_inr), render: (r) => (r.percent_off ? `${Number(r.percent_off)}% off` : `${inr(r.amount_off_inr)} off`) },
+            { key: 'p', label: 'For', value: (r) => r.plans.join(), className: 'text-ink-600', render: (r) => `${r.plans.map((p) => PLAN_LABEL[p]).join(' and ')} · ${r.period === 'any' ? 'monthly or yearly' : r.period === 'year' ? 'yearly' : 'monthly'}` },
+            { key: 'pa', label: 'Partner', value: (r) => r.partners?.name || '', render: (r) => r.partners?.name || '—' },
+            { key: 'u', label: 'Used', align: 'right', value: (r) => r.used_count, render: (r) => `${r.used_count}${r.max_uses ? ` of ${r.max_uses}` : ''}` },
+            { key: 'e', label: 'Valid until', value: (r) => r.expires_at || '', className: 'whitespace-nowrap text-ink-600', render: (r) => day(r.expires_at) },
+            { key: 's', label: 'Status', value: (r) => r.status, render: (r) => <Badge tone={STATUS[r.status][0]}>{STATUS[r.status][1]}</Badge> },
+            { key: 'a', label: '', value: () => '', render: (r) => (
+              <span className="inline-flex gap-1.5">
+                {r.status === 'active' ? <Button size="sm" variant="outline" onClick={() => setStatus(r, 'paused')}>Pause</Button> : r.status === 'paused' ? <Button size="sm" variant="outline" onClick={() => setStatus(r, 'active')}>Activate</Button> : null}
+                {r.status !== 'stopped' && <Button size="sm" variant="dangerSoft" onClick={() => setStatus(r, 'stopped')}>Stop</Button>}
+              </span>
+            ) },
+          ]} />
+        </Card>
+      )}
+
+      <Modal open={open} onClose={() => setOpen(false)} title="New coupon" wide>
+        <div className="grid gap-4">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Input label="Code" value={f.code} maxLength={24} placeholder="launch50" onChange={(e) => set({ code: e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '') })} />
+            <Select label="Discount type" value={f.kind} onChange={(e) => set({ kind: e.target.value })} options={[{ value: 'percent', label: '% off' }, { value: 'amount', label: '₹ off (before GST)' }]} />
+            <Input label={f.kind === 'percent' ? 'Percent off (max 90)' : 'Amount off (₹)'} type="number" min={1} value={f.value} onChange={(e) => set({ value: e.target.value })} />
+            <Select label="For which plan" value={f.plans} onChange={(e) => set({ plans: e.target.value })} options={[{ value: 'both', label: 'Creator and Pro' }, { value: 'pro', label: 'Creator only' }, { value: 'business', label: 'Pro only' }]} />
+            <Select label="Billing period" value={f.period} onChange={(e) => set({ period: e.target.value })} options={[{ value: 'any', label: 'Monthly or yearly' }, { value: 'month', label: 'Monthly only' }, { value: 'year', label: 'Yearly only' }]} />
+            <Input label="Max uses (empty = no limit)" type="number" min={1} value={f.max} onChange={(e) => set({ max: e.target.value })} />
+            <Input label="Valid until (optional)" type="date" value={f.expires} onChange={(e) => set({ expires: e.target.value })} />
+            <Select label="Partner (optional)" value={f.partner} onChange={(e) => set({ partner: e.target.value })} options={[{ value: '', label: 'No partner' }, ...partners.map((p) => ({ value: p.id, label: p.name }))]} />
+            <Input label="Label (optional)" value={f.label} onChange={(e) => set({ label: e.target.value })} />
+          </div>
+          <p className="text-xs text-ink-500">The discount lasts as long as the person stays subscribed. If you tie the coupon to a partner, people who use it count as that partner’s creators.</p>
+          {formError && <Alert>{formError}</Alert>}
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button loading={busy} disabled={f.code.length < 3 || !(Number(f.value) > 0)} onClick={create}>Create coupon</Button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  )
+}

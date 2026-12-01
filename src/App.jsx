@@ -14,6 +14,7 @@ const Guards = {
   RequireAuth: lazy(() => import('./context/AuthContext').then((m) => ({ default: m.RequireAuth }))),
   RequireAdmin: lazy(() => import('./context/AuthContext').then((m) => ({ default: m.RequireAdmin }))),
   RequireCreator: lazy(() => import('./context/AuthContext').then((m) => ({ default: m.RequireCreator }))),
+  RequirePartner: lazy(() => import('./context/AuthContext').then((m) => ({ default: m.RequirePartner }))),
   GuestOnly: lazy(() => import('./context/AuthContext').then((m) => ({ default: m.GuestOnly }))),
 }
 const MediaKit = lazy(() => import('./pages/MediaKit'))
@@ -66,6 +67,9 @@ const OrderInvoicePage = lazy(() => import('./pages/OrderInvoicePage'))
 const Audience = lazy(() => import('./pages/dashboard/Audience'))
 const Forms = lazy(() => import('./pages/dashboard/Forms'))
 const AdminForms = lazy(() => import('./pages/admin/AdminForms'))
+const AdminPartners = lazy(() => import('./pages/admin/AdminPartners'))
+const AdminCoupons = lazy(() => import('./pages/admin/AdminCoupons'))
+const PartnerHome = lazy(() => import('./pages/partner/PartnerHome'))
 const FormPage = lazy(() => import('./pages/FormPage'))
 const Connections = lazy(() => import('./pages/dashboard/Connections'))
 const Referrals = lazy(() => import('./pages/dashboard/Referrals'))
@@ -84,7 +88,7 @@ const AdminCreators = lazy(() => import('./pages/admin/AdminCreators'))
 const AdminReports = lazy(() => import('./pages/admin/AdminReports'))
 const AdminDomains = lazy(() => import('./pages/admin/AdminDomains'))
 
-const { RequireAuth, RequireAdmin, RequireCreator, GuestOnly } = Guards
+const { RequireAuth, RequireAdmin, RequireCreator, RequirePartner, GuestOnly } = Guards
 
 import { SEO_PAGES } from './lib/seoPages'
 
@@ -127,6 +131,7 @@ export default function App() {
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
+            <Route path="/partner" element={<RequireAuth><RequirePartner><PartnerHome /></RequirePartner></RequireAuth>} />
             <Route path="/onboarding" element={<RequireAuth><RequireCreator><Onboarding /></RequireCreator></RequireAuth>} />
             <Route path="/linkedin/callback" element={<RequireAuth><RequireCreator><SocialCallback platform="linkedin" /></RequireCreator></RequireAuth>} />
             <Route path="/facebook/callback" element={<RequireAuth><RequireCreator><SocialCallback platform="facebook" /></RequireCreator></RequireAuth>} />
@@ -170,6 +175,8 @@ export default function App() {
               <Route index element={<AdminOverview />} />
               <Route path="creators" element={<AdminCreators />} />
               <Route path="forms" element={<AdminForms />} />
+              <Route path="partners" element={<AdminPartners />} />
+              <Route path="coupons" element={<AdminCoupons />} />
               <Route path="reports" element={<AdminReports />} />
               <Route path="domains" element={<AdminDomains />} />
               <Route path="messages" element={<AdminMessages />} />

@@ -14,7 +14,7 @@ export const SEO_PAGES_MORE = [
         { list: ['Single photos', 'Carousels with 2 to 10 photos in one swipeable post', 'Reels (MP4 videos up to 50 MB)', 'Captions with hashtags, up to 2,200 characters', 'A time in India time, up to 75 days ahead, or Post now'] },
       ] },
       { h2: 'Limits by plan', body: [
-        { list: ['Starter, free: a 10 day trial with up to 30 posts, 20 of them videos, 3 posts a day', 'Creator, Rs 199 a month: 60 posts and 45 videos a month, 6 posts a day', 'Pro, Rs 399 a month: 90 posts and 60 videos a month, 10 posts a day'] },
+        { list: ['Starter, free: a 10 day trial with up to 30 posts, 20 of them videos, 3 posts a day', 'Creator, Rs 249 a month: 60 posts and 45 videos a month, 6 posts a day', 'Pro, Rs 449 a month: 90 posts and 60 videos a month, 10 posts a day'] },
         'Cancelled and failed posts do not count towards your limits.',
       ] },
       { h2: 'Safe and simple', body: [
@@ -70,7 +70,7 @@ export const SEO_PAGES_MORE = [
     intro: 'Reels work best when you post on a steady schedule. Joinlyy lets you upload a Reel in advance and publishes it at the time you pick. The first 10 days are free.',
     sections: [
       { h2: 'Reel limits', body: [
-        { list: ['Starter, free for 10 days: up to 20 videos', 'Creator, Rs 199 a month: 45 videos a month', 'Pro, Rs 399 a month: 60 videos a month'] },
+        { list: ['Starter, free for 10 days: up to 20 videos', 'Creator, Rs 249 a month: 45 videos a month', 'Pro, Rs 449 a month: 60 videos a month'] },
         'Reels are MP4 videos up to 50 MB. Your file is deleted from our storage after it is published.',
       ] },
       { h2: 'Turn Reel viewers into leads', body: [
@@ -111,7 +111,7 @@ export const SEO_PAGES_MORE = [
       ['How do you pronounce Joinlyy?', 'Say it "join-lee". It is written with two y at the end: Joinlyy.'],
       ['What is Joinlyy?', 'A link in bio platform for Indian creators, with free Instagram comment to DM automation, a post scheduler for Instagram, LinkedIn and YouTube, public forms, UPI selling and instant order alerts.'],
       ['Is Joinlyy the same as Joinly?', 'No. Joinlyy, spelled with two y, is a link in bio platform for creators. It is not related to products with a similar-sounding name.'],
-      ['Is Joinlyy free?', 'Yes, the Starter plan is free, including comment to DM automation. Creator is ₹199 a month and Pro is ₹399 a month.'],
+      ['Is Joinlyy free?', 'Yes, the Starter plan is free, including comment to DM automation. Creator is ₹249 a month and Pro is ₹449 a month.'],
     ],
     related: ['link-in-bio-for-indian-creators', 'instagram-comment-to-dm-automation', 'free-link-in-bio'],
   },
@@ -211,7 +211,7 @@ export const SEO_PAGES_MORE = [
     intro: 'If you only want comments to turn into DMs, you may not need a full chatbot platform. Joinlyy covers comment to DM automation together with your link in bio page and a way to sell, at no cost to start.',
     sections: [
       { h2: 'Where Joinlyy fits', body: [
-        { list: ['Comment to DM automation is free on the Starter plan', 'A link in bio page and selling tools in the same account', 'UPI payments and instant order alerts, with WhatsApp on Pro', 'Hindi and English, with prices in rupees', 'Creator ₹199 a month, Pro ₹399 a month, with two months free on yearly billing'] },
+        { list: ['Comment to DM automation is free on the Starter plan', 'A link in bio page and selling tools in the same account', 'UPI payments and instant order alerts, with WhatsApp on Pro', 'Hindi and English, with prices in rupees', 'Creator ₹249 a month, Pro ₹449 a month, with two months free on yearly billing'] },
       ] },
       { h2: 'When a bigger chatbot tool is a better fit', body: [
         'If you need long multi-step chatbot flows across several messaging channels, a dedicated chatbot platform may suit you better. Joinlyy focuses on what most creators need first: turning comments into DMs, leads and sales.',
@@ -290,7 +290,7 @@ export const SEO_PAGES_MORE = [
         { list: ['Payments: can your followers pay by UPI, and who keeps the money?', 'Pricing in rupees: do you pay in INR, without surprise conversion fees?', 'Instagram automation: is comment to DM included, and at what price?', 'Language: does it work well in Hindi, including fonts?', 'WhatsApp: can you get alerts and share to WhatsApp easily?', 'Selling: digital products, calls, webinars, memberships', 'Analytics: views, clicks and sources, and for how long', 'Branding: can you remove the tool\'s logo, and on which plan?', 'Your data: can you export your leads?', 'Speed: does the page load fast on a mobile connection?'] },
       ] },
       { h2: 'Where Joinlyy stands', body: [
-        'Joinlyy is built around these points: UPI payments, rupee prices, free comment to DM automation, Hindi and English, email order alerts on every plan (WhatsApp on Pro), selling tools and lead export on paid plans. Starter is free, Creator is ₹199 a month and Pro is ₹399 a month.',
+        'Joinlyy is built around these points: UPI payments, rupee prices, free comment to DM automation, Hindi and English, email order alerts on every plan (WhatsApp on Pro), selling tools and lead export on paid plans. Starter is free, Creator is ₹249 a month and Pro is ₹449 a month.',
       ] },
       { h2: 'Try before you decide', body: [
         'Most tools have a free plan. Set up your page on two or three, share one with friends and see which one feels better to use.',

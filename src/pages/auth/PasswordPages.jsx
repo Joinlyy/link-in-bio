@@ -11,12 +11,20 @@ export function ForgotPassword() {
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
+  const [partnerAsked, setPartnerAsked] = useState(false)
   const [error, setError] = useState('')
 
   async function onSubmit(e) {
     e.preventDefault()
     setLoading(true)
     setError('')
+    // A partner account has no reset email: the request goes to the super admin, who sets a new password
+    const { data: who } = await supabase.rpc('request_partner_reset', { p_email: email.trim() })
+    if (who?.partner) {
+      setLoading(false)
+      setPartnerAsked(true)
+      return setSent(true)
+    }
     const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
     })
@@ -28,7 +36,9 @@ export function ForgotPassword() {
   return (
     <AuthShell pill="Account help" title="Reset" italic="your password.">
       {sent ? (
-        <Alert tone="success">If an account exists for <b>{email}</b>, a reset link is on its way.</Alert>
+        partnerAsked
+          ? <Alert tone="success">Your request was sent to the Joinlyy admin. They will set a new password and send it to you.</Alert>
+          : <Alert tone="success">If an account exists for <b>{email}</b>, a reset link is on its way.</Alert>
       ) : (
         <form onSubmit={onSubmit} className="space-y-5">
           <Input label="Email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />

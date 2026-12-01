@@ -32,7 +32,7 @@ export const SEO_PAGES_SCHEDULER = [
         'A LinkedIn post and an Instagram caption should not always read the same. Keep one caption when you are in a hurry, or switch on different captions and times for each platform with one tap.',
       ] },
       { h2: 'Limits by plan', body: [
-        { list: ['Starter, free: a 10 day trial with up to 30 posts, 20 of them videos, 3 posts a day', 'Creator, Rs 199 a month: 60 posts and 45 videos a month, 6 posts a day', 'Pro, Rs 399 a month: 90 posts and 60 videos a month, 10 posts a day'] },
+        { list: ['Starter, free: a 10 day trial with up to 30 posts, 20 of them videos, 3 posts a day', 'Creator, Rs 249 a month: 60 posts and 45 videos a month, 6 posts a day', 'Pro, Rs 449 a month: 90 posts and 60 videos a month, 10 posts a day'] },
         'Each post to one platform counts once, a month is counted in India time, and cancelled or failed posts do not count. Up to 300 MB of files can wait to go out at one time.',
       ] },
       { h2: 'Safe and tidy', body: [

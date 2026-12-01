@@ -100,7 +100,7 @@ function WhatsappAlertsCard() {
       </div>
       <p className="mt-1 text-sm text-ink-500">Get a WhatsApp message when someone buys something, joins your lead form, sends a brand enquiry, or when a scheduled Instagram post goes live or fails. Every plan gets the same alerts by email.</p>
       {!allowed ? (
-        <UpgradeNote className="mt-5">WhatsApp alerts come with the Pro plan (₹399 a month). You still get every alert by email on your current plan.</UpgradeNote>
+        <UpgradeNote className="mt-5">WhatsApp alerts come with the Pro plan (₹449 a month). You still get every alert by email on your current plan.</UpgradeNote>
       ) : (
         <>
           <div className="mt-5 grid gap-4">

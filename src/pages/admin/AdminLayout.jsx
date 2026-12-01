@@ -1,32 +1,24 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { askConfirm } from '../../components/ui'
-import { ClipboardList, Activity, Ban, CreditCard, LifeBuoy, Wallet, Crown, Flag, Gauge, LogOut, MessagesSquare, Receipt, Scale, ScrollText, ShieldAlert, Users, IndianRupee } from 'lucide-react'
+import { Activity, Gauge, Handshake, LifeBuoy, LogOut, Users, Wallet } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { Logo } from '../../components/icons'
 import { APP_NAME } from '../../lib/config'
 import { supabase } from '../../lib/supabase'
 import PasswordBanner from '../../components/SetPassword'
 
+// Six modules. A module with several pages shows them as tabs at the top.
 const NAV = [
-  { to: '/admin', label: 'Overview', icon: Gauge, end: true },
-  { to: '/admin/creators', label: 'Creators', icon: Users },
-  { to: '/admin/forms', label: 'Public forms', icon: ClipboardList },
-  { to: '/admin/support', label: 'Buyer support', icon: LifeBuoy, badge: 'tickets' },
-  { to: '/admin/reports', label: 'Reports', icon: Flag },
-  { to: '/admin/messages', label: 'Creator messages', icon: MessagesSquare },
-  { to: '/admin/orders', label: 'Orders', icon: Receipt },
-  { to: '/admin/money', label: 'Money', icon: Wallet },
-  { to: '/admin/subscriptions', label: 'Subscriptions', icon: Crown },
-  { to: '/admin/razorpay', label: 'Razorpay', icon: CreditCard },
-  { to: '/admin/disputes', label: 'Disputes', icon: Scale },
-  { to: '/admin/fraud', label: 'Fraud flags', icon: ShieldAlert },
-  { to: '/admin/plans', label: 'Plans & pricing', icon: Crown },
-  { to: '/admin/payouts', label: 'Creator payouts', icon: IndianRupee },
-  { to: '/admin/domains', label: 'Domains & links', icon: Ban },
-  { to: '/admin/status', label: 'System status', icon: Activity },
-  { to: '/admin/audit', label: 'Audit log', icon: ScrollText },
+  { key: 'overview', label: 'Overview', icon: Gauge, tabs: [['/admin', 'Overview']] },
+  { key: 'creators', label: 'Creators', icon: Users, tabs: [['/admin/creators', 'Creators'], ['/admin/reports', 'Reports'], ['/admin/fraud', 'Fraud flags'], ['/admin/domains', 'Domains & links']] },
+  { key: 'support', label: 'Support', icon: LifeBuoy, badge: 'tickets', tabs: [['/admin/support', 'Buyer support', 'tickets'], ['/admin/messages', 'Creator messages'], ['/admin/disputes', 'Disputes']] },
+  { key: 'money', label: 'Money', icon: Wallet, tabs: [['/admin/money', 'Money'], ['/admin/orders', 'Orders'], ['/admin/payouts', 'Creator payouts'], ['/admin/subscriptions', 'Subscriptions'], ['/admin/plans', 'Plans & pricing'], ['/admin/coupons', 'Coupons'], ['/admin/razorpay', 'Razorpay']] },
+  { key: 'growth', label: 'Growth', icon: Handshake, badge: 'resets', tabs: [['/admin/partners', 'Partners', 'resets'], ['/admin/forms', 'Public forms']] },
+  { key: 'system', label: 'System', icon: Activity, tabs: [['/admin/status', 'System status'], ['/admin/audit', 'Audit log']] },
 ]
+const onTab = (path, to) => (to === '/admin' ? path === '/admin' : path === to || path.startsWith(`${to}/`))
+const moduleOf = (path) => NAV.find((m) => m.tabs.some(([to]) => onTab(path, to))) || NAV[0]
 
 const IDLE_MS = 30 * 60 * 1000 // signed out after 30 minutes without activity
 
@@ -36,6 +28,10 @@ export default function AdminLayout() {
     if (await askConfirm({ title: 'Sign out?', message: 'You will need to sign in again to open your dashboard.', confirmLabel: 'Sign out', danger: false })) signOut()
   }
   const [tickets, setTickets] = useState(0)
+  const [resets, setResets] = useState(0)
+  const { pathname } = useLocation()
+  const current = moduleOf(pathname)
+  const counts = { tickets, resets }
 
   // Admin sessions end on their own when left open
   useEffect(() => {
@@ -60,7 +56,10 @@ export default function AdminLayout() {
 
   // Open buyer requests, shown next to the menu item
   useEffect(() => {
-    const load = () => supabase.from('support_tickets').select('id', { count: 'exact', head: true }).neq('status', 'resolved').then(({ count }) => setTickets(count || 0))
+    const load = () => {
+      supabase.from('support_tickets').select('id', { count: 'exact', head: true }).neq('status', 'resolved').then(({ count }) => setTickets(count || 0))
+      supabase.rpc('admin_partner_reset_requests').then(({ data }) => setResets(data?.length || 0))
+    }
     load()
     const timer = setInterval(load, 60000)
     return () => clearInterval(timer)
@@ -81,13 +80,17 @@ export default function AdminLayout() {
           </button>
         </div>
         <nav className="scrollbar-none -mx-1 flex gap-1 overflow-x-auto px-1 lg:mx-0 lg:flex-1 lg:flex-col lg:px-0" aria-label="Admin">
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `flex shrink-0 items-center gap-3 rounded-2xl px-4 py-3 text-[15px] font-medium transition ${isActive ? 'bg-lime text-ink' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}>
-              <n.icon className="size-[18px]" />
-              {n.label}
-              {n.badge === 'tickets' && tickets > 0 && <span className="ml-auto rounded-full bg-rose px-2 py-0.5 text-xs font-bold text-white">{tickets}</span>}
-            </NavLink>
-          ))}
+          {NAV.map((n) => {
+            const active = n.key === current.key
+            const count = n.badge ? counts[n.badge] : 0
+            return (
+              <Link key={n.key} to={n.tabs[0][0]} className={`flex shrink-0 items-center gap-3 rounded-2xl px-4 py-3 text-[15px] font-medium transition ${active ? 'bg-lime text-ink' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}>
+                <n.icon className="size-[18px]" />
+                {n.label}
+                {count > 0 && <span className="ml-auto rounded-full bg-rose px-2 py-0.5 text-xs font-bold text-white">{count}</span>}
+              </Link>
+            )
+          })}
         </nav>
         <div className="hidden rounded-2xl bg-white/5 p-3 lg:block">
           <p className="truncate text-sm font-semibold">{profile?.full_name || 'Admin'}</p>
@@ -99,6 +102,16 @@ export default function AdminLayout() {
       </aside>
       <main className="min-w-0 flex-1 space-y-4">
         <PasswordBanner />
+        {current.tabs.length > 1 && (
+          <nav className="scrollbar-none flex gap-1.5 overflow-x-auto rounded-full bg-white p-1.5 shadow-soft" aria-label={`${current.label} pages`}>
+            {current.tabs.map(([to, label, badge]) => (
+              <NavLink key={to} to={to} end className={({ isActive }) => `flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${isActive ? 'bg-ink text-white' : 'text-ink-600 hover:bg-cream'}`}>
+                {label}
+                {badge && counts[badge] > 0 && <span className="rounded-full bg-rose px-1.5 py-0.5 text-[11px] font-bold text-white">{counts[badge]}</span>}
+              </NavLink>
+            ))}
+          </nav>
+        )}
         <Outlet />
       </main>
     </div>

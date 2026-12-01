@@ -36,8 +36,8 @@ export const cancelAutoRenew = () => invokeFunction('razorpay', { action: 'cance
  * Opens Razorpay Checkout for a plan. Resolves with { dismissed } if the window was closed, or the result of the
  * server-side check after a payment: { status, activated, ends }. A failed attempt keeps the window open so the buyer can retry.
  */
-export async function payForPlan({ plan, period, onFailed }) {
-  const order = await invokeFunction('razorpay', { action: 'create_subscription', plan, period })
+export async function payForPlan({ plan, period, coupon, onFailed }) {
+  const order = await invokeFunction('razorpay', { action: 'create_subscription', plan, period, ...(coupon ? { coupon } : {}) })
   await loadCheckout()
   return new Promise((resolve, reject) => {
     const rz = new window.Razorpay({

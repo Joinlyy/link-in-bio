@@ -177,11 +177,20 @@ export function RequireAdmin({ children }) {
   return children
 }
 
-/** Creator screens. The super admin has no creator page: they always go to the admin area */
+/** Creator screens. The super admin has no creator page: they always go to the admin area, and a partner to the partner page */
 export function RequireCreator({ children }) {
   const { profile, loading } = useAuth()
   if (loading) return <FullScreenLoader />
   if (profile?.role === 'admin') return <Navigate to="/admin" replace />
+  if (profile?.role === 'partner') return <Navigate to="/partner" replace />
+  return children
+}
+
+/** The partner page. Only partner sign-ins (made by the super admin) may open it */
+export function RequirePartner({ children }) {
+  const { profile, loading } = useAuth()
+  if (loading) return <FullScreenLoader />
+  if (profile?.role !== 'partner') return <Navigate to="/" replace />
   return children
 }
 
