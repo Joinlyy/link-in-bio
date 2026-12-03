@@ -42,18 +42,17 @@ jobs:
             echo "Add the SUPABASE_ACCESS_TOKEN secret in the GitHub repository settings (Secrets and variables, Actions)"
             exit 1
           fi
-      - name: Stop when the database connection is missing
-        env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-        run: |
-          if [ -z "$SUPABASE_DB_URL" ]; then
-            echo "Add the SUPABASE_DB_URL secret in the GitHub repository settings (Secrets and variables, Actions)"
-            exit 1
-          fi
       - name: Apply new database migrations
         env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-        run: supabase db push --db-url "$SUPABASE_DB_URL"
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          if [ -z "$SUPABASE_DB_PASSWORD" ]; then
+            echo "Add the SUPABASE_DB_PASSWORD secret in the GitHub repository settings (Secrets and variables, Actions). It holds only the database password."
+            exit 1
+          fi
+          # The connection address is built here, so the secret is just the password (special characters are escaped)
+          ENCODED=$(python3 -c "import os, urllib.parse; print(urllib.parse.quote(os.environ['SUPABASE_DB_PASSWORD'].strip(), safe=''))")
+          supabase db push --db-url "postgresql://postgres.sdxvwmkzjqwmvsyscxup:${ENCODED}@aws-0-eu-west-1.pooler.supabase.com:5432/postgres"
       - name: Deploy edge functions
         run: supabase functions deploy --project-ref sdxvwmkzjqwmvsyscxup
 

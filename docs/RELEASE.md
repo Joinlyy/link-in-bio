@@ -49,6 +49,7 @@ Vercel publishes the website itself. A red run in GitHub means something basic i
 
 In GitHub, repository Settings, Secrets and variables, Actions, add:
 - `SUPABASE_ACCESS_TOKEN`: create it at supabase.com/dashboard/account/tokens.
+- `SUPABASE_DB_PASSWORD`: only the database password (Supabase, Project Settings, Database, Reset password).
 - `SUPABASE_ANON_KEY` (optional): the public key already in the website, used by the live check to confirm plan prices.
 
 To get the results in Slack, type this in the channel: `/github subscribe Joinlyy/link-in-bio workflows:{event:"push" branch:"main"}`
